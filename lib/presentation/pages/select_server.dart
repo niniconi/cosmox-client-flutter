@@ -112,8 +112,9 @@ class _SelectServerPageState extends State<SelectServerPage> {
           _logger.severe('Failed to init SDK with address', e);
         }
 
-        await context.read<AuthController>().storeAddress(_serverAddress!);
-        context.read<AuthController>().stateNext();
+        final auth = context.read<AuthController>();
+        await auth.storeAddress(_serverAddress!);
+        auth.stateNext();
       }
     }
   }

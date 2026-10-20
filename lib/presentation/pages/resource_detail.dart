@@ -48,7 +48,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
 
   Future<Resource?> _fetchResource() async {
     try {
-      return SdkProxy.instance.resourceGet(rid: BigInt.from(widget.rid));
+      return await SdkProxy.instance.resourceGet(rid: BigInt.from(widget.rid));
     } catch (error) {
       _logger.severe('Failed to fetch resource', error);
       return null;
@@ -57,7 +57,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
 
   Future<MetadataNode?> _fetchMetadata() async {
     try {
-      return SdkProxy.instance.metadataQuery(
+      return await SdkProxy.instance.metadataQuery(
         rootNode: BigInt.from(widget.rid),
         depth: BigInt.from(4),
       );

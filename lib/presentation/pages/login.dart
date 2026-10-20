@@ -46,6 +46,8 @@ class _LoginPageState extends State<LoginPage> {
 
       _logger.fine('[Login] Attempting login for user: ${payload["username"]}');
 
+      final auth = context.read<AuthController>();
+
       try {
         final token = await SdkProxy.instance.login(
           username: payload["username"],
@@ -53,14 +55,14 @@ class _LoginPageState extends State<LoginPage> {
         );
 
         if (token != null) {
-          await context.read<AuthController>().storeToken(token);
+          await auth.storeToken(token);
           _logger.info('[Login] Success - user: ${payload["username"]}');
 
           if (onSubmitted != null) {
             onSubmitted!(payload["username"], payload["password"]);
           }
 
-          context.read<AuthController>().stateNext();
+          auth.stateNext();
         } else {
           _logger.warning('[Login] Login returned no token');
           loginError('Login failed - unexpected error');

@@ -190,7 +190,6 @@ class _ApiKeysManagerPageState extends State<ApiKeysManagerPage> {
     required bool isLoading,
     required List<DeviceSession> sessions,
   }) {
-    final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
     return Skeletonizer(
       enabled: isLoading,

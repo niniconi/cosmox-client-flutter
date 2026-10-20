@@ -20,7 +20,7 @@ class _PathSelectorComponentState extends State<PathSelectorComponent> {
   late final TextEditingController _pathController;
 
   String _currentPath = '/';
-  List<String> _dirs = [];
+  final List<String> _dirs = [];
   bool _loading = false;
   String? _error;
 

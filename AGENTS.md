@@ -67,6 +67,17 @@ cosmox Flutter client. Dart + Rust two-layer architecture: UI lives in `lib/`; t
   }
   ```
 - Check `mounted` before `setState`; surface user-facing errors via `scaffoldMessengerKey` SnackBar, not a captured context
+- Fix `use_build_context_synchronously` by never touching `BuildContext` after an `await`:
+  ```dart
+  final auth = context.read<AuthController>();
+  final result = await SdkProxy.instance.xxx();
+  if (!mounted) return;
+  await auth.storeToken(result);
+  ```
+  - Preferred: read providers/dependencies before the `await`, then use the captured references afterwards
+  - If the context itself is genuinely needed after an `await` (`Theme.of`, `AppLocalizations.of`, navigation, dialogs), guard it with `if (!mounted) return;` right after the await (use `context.mounted` outside `State`)
+  - Use `scaffoldMessengerKey` for messages and the router/global keys for navigation instead of a retained context
+  - Do not silence the lint with `// ignore: use_build_context_synchronously`
 
 ## Generated Code (do not hand-edit)
 - `lib/src/rust/**`, `rust/src/frb_generated.rs`, `lib/**/*.freezed.dart`, `lib/**/*.g.dart`, `lib/l10n/app_localizations*.dart` are generated — never hand-edit them or commit manual edits to their diff

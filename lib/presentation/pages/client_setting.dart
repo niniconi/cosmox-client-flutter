@@ -71,10 +71,6 @@ class _ClientSettingPageState extends State<ClientSettingPage> {
     );
   }
 
-  Widget _buildImageThemeTile({required VoidCallback onTap}) {
-    return GestureDetector(onTap: onTap, child: Container());
-  }
-
   Widget _buildGeneralSetting() {
     return Wrap(
       direction: Axis.horizontal,
