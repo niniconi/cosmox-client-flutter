@@ -317,10 +317,9 @@ pub struct CosmoxSdk {
 impl CosmoxSdk {
     /// New the cosmox sdk client (sync — no network call).
     #[flutter_rust_bridge::frb(sync)]
-    pub fn new(hostname: String, port: u16) -> Self {
-        let hostname: &'static str = Box::leak(hostname.into_boxed_str());
-        let api = create_client::<HttpApi>(hostname, port);
-        Self { api }
+    pub fn new(address: String) -> Result<Self, SdkError> {
+        let api = create_client::<HttpApi>(&address)?;
+        Ok(Self { api })
     }
 
     // -----------------------------------------------------------------------
@@ -776,14 +775,16 @@ impl CosmoxSdk {
     }
 
     pub async fn itemPull(&self, id: u64) -> Result<String, SdkError> {
-        let base_url = self.api.base_url.as_str();
-        Ok(format!("{base_url}/item/{id}/pull"))
+        Ok(format!("{}/item/{id}/pull", self.api.api_url()))
     }
 
     #[flutter_rust_bridge::frb(sync)]
     pub fn staticItem(&self, path: String) -> Result<String, SdkError> {
-        let base_url = self.api.base_url.trim_end_matches("/api");
-        Ok(format!("{base_url}/{path}"))
+        Ok(format!(
+            "{}/{}",
+            self.api.root_url(),
+            path.trim_start_matches('/')
+        ))
     }
 
     // -----------------------------------------------------------------------

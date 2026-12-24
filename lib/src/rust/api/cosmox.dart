@@ -78,10 +78,8 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
   Future<MetadataNode> metadataQuery({BigInt? rootNode, required BigInt depth});
 
   /// New the cosmox sdk client (sync — no network call).
-  factory CosmoxSdk({required String hostname, required int port}) => RustLib
-      .instance
-      .api
-      .crateApiCosmoxCosmoxSdkNew(hostname: hostname, port: port);
+  factory CosmoxSdk({required String address}) =>
+      RustLib.instance.api.crateApiCosmoxCosmoxSdkNew(address: address);
 
   Future<String> openapi();
 

@@ -198,10 +198,7 @@ abstract class RustLibApi extends BaseApi {
     required BigInt depth,
   });
 
-  CosmoxSdk crateApiCosmoxCosmoxSdkNew({
-    required String hostname,
-    required int port,
-  });
+  CosmoxSdk crateApiCosmoxCosmoxSdkNew({required String address});
 
   Future<String> crateApiCosmoxCosmoxSdkOpenapi({required CosmoxSdk that});
 
@@ -1349,34 +1346,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  CosmoxSdk crateApiCosmoxCosmoxSdkNew({
-    required String hostname,
-    required int port,
-  }) {
+  CosmoxSdk crateApiCosmoxCosmoxSdkNew({required String address}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(hostname, serializer);
-          sse_encode_u_16(port, serializer);
+          sse_encode_String(address, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
         },
         codec: SseCodec(
           decodeSuccessData:
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCosmoxSdk,
-          decodeErrorData: null,
+          decodeErrorData: sse_decode_sdk_error,
         ),
         constMeta: kCrateApiCosmoxCosmoxSdkNewConstMeta,
-        argValues: [hostname, port],
+        argValues: [address],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCosmoxCosmoxSdkNewConstMeta => const TaskConstMeta(
-    debugName: "CosmoxSdk_new",
-    argNames: ["hostname", "port"],
-  );
+  TaskConstMeta get kCrateApiCosmoxCosmoxSdkNewConstMeta =>
+      const TaskConstMeta(debugName: "CosmoxSdk_new", argNames: ["address"]);
 
   @override
   Future<String> crateApiCosmoxCosmoxSdkOpenapi({required CosmoxSdk that}) {
@@ -3795,12 +3786,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int dco_decode_u_16(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
-
-  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -4679,12 +4664,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_u_16(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint16();
-  }
-
-  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -5454,12 +5433,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.tgid, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_Chrono_NaiveDateTime(self.createDatetime, serializer);
-  }
-
-  @protected
-  void sse_encode_u_16(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint16(self);
   }
 
   @protected

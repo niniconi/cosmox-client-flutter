@@ -1473,12 +1473,10 @@ fn wire__crate__api__cosmox__CosmoxSdk_new_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_hostname = <String>::sse_decode(&mut deserializer);
-            let api_port = <u16>::sse_decode(&mut deserializer);
+            let api_address = <String>::sse_decode(&mut deserializer);
             deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::cosmox::CosmoxSdk::new(api_hostname, api_port))?;
+            transform_result_sse::<_, crate::api::cosmox::SdkError>((move || {
+                let output_ok = crate::api::cosmox::CosmoxSdk::new(api_address)?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -5242,13 +5240,6 @@ impl SseDecode for crate::api::cosmox::TagGroup {
     }
 }
 
-impl SseDecode for u16 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u16::<NativeEndian>().unwrap()
-    }
-}
-
 impl SseDecode for u32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -6903,13 +6894,6 @@ impl SseEncode for crate::api::cosmox::TagGroup {
         <u64>::sse_encode(self.tgid, serializer);
         <String>::sse_encode(self.name, serializer);
         <chrono::NaiveDateTime>::sse_encode(self.create_datetime, serializer);
-    }
-}
-
-impl SseEncode for u16 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u16::<NativeEndian>(self).unwrap();
     }
 }
 

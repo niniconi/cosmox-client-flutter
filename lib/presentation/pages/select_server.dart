@@ -103,11 +103,8 @@ class _SelectServerPageState extends State<SelectServerPage> {
       _formKey.currentState!.save();
 
       if (_serverAddress != null) {
-        // Initialise the Rust SDK with the new server host/port so
-        // subsequent API calls (guide, login, …) can reach the server.
         try {
-          final uri = Uri.parse(_serverAddress!);
-          SdkProxy.instance.init(hostname: uri.host, port: uri.port);
+          SdkProxy.instance.init(address: _serverAddress!);
         } catch (e) {
           _logger.severe('Failed to init SDK with address', e);
         }

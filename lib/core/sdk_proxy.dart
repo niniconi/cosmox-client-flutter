@@ -67,8 +67,7 @@ class SdkProxy {
     }
   }
 
-  void init({required String hostname, required int port}) =>
-      _cosmox = CosmoxSdk(hostname: hostname, port: port);
+  void init({required String address}) => _cosmox = CosmoxSdk(address: address);
 
   void setToken({required String token}) =>
       _sync(() => _cosmox.setToken(token: token));

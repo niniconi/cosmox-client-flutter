@@ -35,20 +35,11 @@ class Validate {
   }
 
   static String? serverAddress(String? address, {String? invalidText}) {
-    if (address == null || address.trim().isEmpty) {
-      return invalidText ?? "Address cannot be empty";
-    }
-
-    final urlPattern = RegExp(
-      r'^https?://'
-      r'(([a-zA-Z0-9\-_]+\.)+[a-zA-Z]{2,}|'
-      r'localhost|'
-      r'(\d{1,3}\.){3}\d{1,3})'
-      r'(:\d+)?'
-      r'(/.*)?$',
-    );
-
-    if (!urlPattern.hasMatch(address.trim())) {
+    final value = address?.trim() ?? '';
+    final uri = value.isEmpty ? null : Uri.tryParse(value);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
       return invalidText ?? "Invalid address";
     }
 

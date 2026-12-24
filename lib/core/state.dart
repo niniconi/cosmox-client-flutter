@@ -129,8 +129,7 @@ class AuthController extends ChangeNotifier {
       _address = server;
 
       try {
-        final uri = Uri.parse(server);
-        SdkProxy.instance.init(hostname: uri.host, port: uri.port);
+        SdkProxy.instance.init(address: server);
 
         if (token != null && token.isNotEmpty) {
           SdkProxy.instance.setToken(token: token);

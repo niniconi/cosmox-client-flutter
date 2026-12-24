@@ -97,6 +97,15 @@ void main() {
         expect(Validate.serverAddress('http://127.0.0.1:8080'), isNull);
       });
 
+      test('returns null for URLs with a deployment base path', () {
+        expect(Validate.serverAddress('http://host:8080/baseUrl'), isNull);
+        expect(
+          Validate.serverAddress('https://example.com:8443/cosmox/web/'),
+          isNull,
+        );
+        expect(Validate.serverAddress('http://[::1]:8080/base'), isNull);
+      });
+
       test('uses custom error message when provided', () {
         final customMsg = 'Please enter a valid server';
         expect(Validate.serverAddress('', invalidText: customMsg), customMsg);
