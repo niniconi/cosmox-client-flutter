@@ -2,6 +2,7 @@ import 'package:cosmox_client_flutter/presentation/widgets/form.dart';
 import 'package:cosmox_client_flutter/l10n/app_localizations.dart';
 import 'package:cosmox_client_flutter/models/lang.dart';
 import 'package:cosmox_client_flutter/models/location.dart';
+import 'package:cosmox_client_flutter/core/global_keys.dart';
 import 'package:cosmox_client_flutter/core/state.dart';
 import 'package:cosmox_client_flutter/core/common.dart';
 import 'package:flutter/material.dart';
@@ -287,13 +288,16 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
 
   Future<bool> _initServer() async {
     try {
-      SdkProxy.instance.initialize(
+      await SdkProxy.instance.initialize(
         adminPassword: _adminPassword,
         confirmPassword: _adminConfirmPassword,
       );
       return true;
     } catch (error) {
-      _logger.severe('Init Server failed: $error');
+      _logger.severe('Init Server failed', error);
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
     }
     return false;
   }
@@ -364,7 +368,12 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
                                 password = val;
                                 _adminPassword = val;
                               },
-                              validator: (val) => Validate.password(val),
+                              validator: (val) => Validate.password(
+                                val,
+                                invalidText: AppLocalizations.of(
+                                  context,
+                                )!.passwordLength,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             InputFormField(

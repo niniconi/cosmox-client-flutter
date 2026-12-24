@@ -115,7 +115,10 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(height: screenHeight * .025),
               InputFormField(
                 labelText: AppLocalizations.of(context)!.password,
-                validator: (val) => Validate.password(val),
+                validator: (val) => Validate.password(
+                  val,
+                  invalidText: AppLocalizations.of(context)!.passwordLength,
+                ),
                 onSaved: (val) => payload["password"] = val,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => submit(),

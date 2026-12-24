@@ -96,6 +96,7 @@
   "voiceActors": "Voice Actors",
   "invalidUsername": "Invalid username",
   "invalidPassword": "Invalid password",
+  "passwordLength": "Password must be between 6 and 128 characters",
   "invalidEmail": "Invalid email",
   "invalidPath": "Invalid path",
   "invalidAddress": "Invalid address",

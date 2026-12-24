@@ -297,6 +297,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invalidPassword => '密码无效';
 
   @override
+  String get passwordLength => '密码长度必须在 6 到 128 个字符之间';
+
+  @override
   String get invalidEmail => '邮箱无效';
 
   @override

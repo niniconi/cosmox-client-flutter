@@ -300,6 +300,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidPassword => 'Invalid password';
 
   @override
+  String get passwordLength => 'Password must be between 6 and 128 characters';
+
+  @override
   String get invalidEmail => 'Invalid email';
 
   @override

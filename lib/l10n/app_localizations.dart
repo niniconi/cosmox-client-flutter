@@ -674,6 +674,12 @@ abstract class AppLocalizations {
   /// **'Invalid password'**
   String get invalidPassword;
 
+  /// No description provided for @passwordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be between 6 and 128 characters'**
+  String get passwordLength;
+
   /// No description provided for @invalidEmail.
   ///
   /// In en, this message translates to:

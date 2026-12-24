@@ -96,6 +96,7 @@
   "voiceActors": "声优",
   "invalidUsername": "用户名无效",
   "invalidPassword": "密码无效",
+  "passwordLength": "密码长度必须在 6 到 128 个字符之间",
   "invalidEmail": "邮箱无效",
   "invalidPath": "路径无效",
   "invalidAddress": "地址无效",

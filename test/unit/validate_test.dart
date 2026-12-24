@@ -30,8 +30,23 @@ void main() {
         expect(Validate.password(''), isNotNull);
       });
 
+      test(
+        'returns error message when password is shorter than 6 characters',
+        () {
+          expect(Validate.password('123'), isNotNull);
+        },
+      );
+
+      test(
+        'returns error message when password is longer than 128 characters',
+        () {
+          expect(Validate.password('a' * 129), isNotNull);
+        },
+      );
+
       test('returns null for valid password', () {
         expect(Validate.password('password123'), isNull);
+        expect(Validate.password('123456'), isNull);
       });
     });
 

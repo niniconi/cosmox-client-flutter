@@ -12,9 +12,9 @@ class Validate {
     return null;
   }
 
-  static String? password(String? password) {
-    if (password == null || password.isEmpty) {
-      return "Invalid password";
+  static String? password(String? password, {String? invalidText}) {
+    if (password == null || password.length < 6 || password.length > 128) {
+      return invalidText ?? "Password must be between 6 and 128 characters";
     }
     return null;
   }
