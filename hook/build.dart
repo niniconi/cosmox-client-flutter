@@ -18,6 +18,7 @@ void main(List<String> args) async {
     final packageRoot = input.packageRoot;
     output.dependencies.addAll([
       packageRoot.resolve('hook/build.dart'),
+      packageRoot.resolve('rust-toolchain.toml'),
       packageRoot.resolve('rust/Cargo.toml'),
       packageRoot.resolve('rust/Cargo.lock'),
     ]);
@@ -66,6 +67,7 @@ void main(List<String> args) async {
 Future<void> _buildWasm(Uri packageRoot) async {
   await _run('cargo', [
     'build',
+    '--locked',
     '--manifest-path',
     'rust/Cargo.toml',
     '--target',
