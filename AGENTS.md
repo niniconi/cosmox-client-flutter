@@ -16,6 +16,7 @@ cosmox Flutter client. Dart + Rust two-layer architecture: UI lives in `lib/`; t
 
 ## Commands
 - Regenerate bindings (required after changing `rust/`): `flutter_rust_bridge_codegen generate`
+- Web build: `flutter build web` runs `hook/build.dart` automatically to build the FRB wasm package into `web/pkg` (gitignored; requires Rust `wasm32-unknown-unknown` target)
 - Dependencies: `flutter pub get`
 - Static analysis: `flutter analyze`
 - Format: `dart format .`

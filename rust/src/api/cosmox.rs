@@ -297,8 +297,10 @@ impl From<Metadata<()>> for MetadataNode {
 // Flutter Rust Bridge stubs (sync helpers)
 // ---------------------------------------------------------------------------
 
+/// Async so the web build never initializes the FRB worker pool, which needs
+/// shared memory and cross-origin isolation.
 #[flutter_rust_bridge::frb(init)]
-pub fn init_app() {
+pub async fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
 }
 
