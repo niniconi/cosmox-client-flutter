@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cosmox_client_flutter/core/constants.dart';
 import 'package:cosmox_client_flutter/core/global_keys.dart';
+import 'package:cosmox_client_flutter/core/layout.dart';
 import 'package:cosmox_client_flutter/presentation/pages/api_manager.dart';
 import 'package:cosmox_client_flutter/presentation/pages/client_setting.dart';
 import 'package:cosmox_client_flutter/presentation/pages/dashboard.dart';
@@ -513,12 +514,7 @@ class MyApp extends StatelessWidget {
         ],
         routerConfig: router,
       ),
-      breakpoints: [
-        const Breakpoint(start: 0, end: 450, name: MOBILE),
-        const Breakpoint(start: 451, end: 800, name: TABLET),
-        const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-        const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-      ],
+      breakpoints: appBreakpoints,
     );
   }
 }

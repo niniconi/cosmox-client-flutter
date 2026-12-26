@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
+const appBreakpoints = [
+  Breakpoint(start: 0, end: 450, name: MOBILE),
+  Breakpoint(start: 450, end: 800, name: TABLET),
+  Breakpoint(start: 800, end: double.infinity, name: DESKTOP),
+];
+
 class Layout {
   static Widget main({
     required BuildContext context,
@@ -12,12 +18,8 @@ class Layout {
       builder: (context, constraints) {
         final bp = ResponsiveBreakpoints.of(context);
 
-        if (bp.isDesktop) {
-          return _buildDesktopLayout(
-            child: child,
-            navigationRail: navigationRail,
-            leftDrawer: leftDrawer,
-          );
+        if (bp.isMobile) {
+          return _buildMobileLayout(child: child, leftDrawer: leftDrawer);
         } else if (bp.isTablet) {
           return _buildTabletLayout(
             child: child,
@@ -25,7 +27,11 @@ class Layout {
             leftDrawer: leftDrawer,
           );
         } else {
-          return _buildMobileLayout(child: child, leftDrawer: leftDrawer);
+          return _buildDesktopLayout(
+            child: child,
+            navigationRail: navigationRail,
+            leftDrawer: leftDrawer,
+          );
         }
       },
     );
