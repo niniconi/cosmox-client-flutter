@@ -220,13 +220,49 @@ class SdkProxy {
 
   Future<ScannerInfo> scannerInfo() => _value(() => _cosmox.scannerInfo());
 
-  Future<String> scannerScan({required BigInt lid}) =>
-      _value(() => _cosmox.scannerScan(lid: lid));
+  Future<ScanTask> scannerTaskAdd({
+    required ScanTaskMode mode,
+    required ScanTaskScope scope,
+    bool force = false,
+    PlatformInt64? ttlSecs,
+  }) => _value(
+    () => _cosmox.scannerTaskAdd(
+      params: ScanTaskAddRequest(
+        mode: mode,
+        scope: scope,
+        force: force,
+        ttlSecs: ttlSecs,
+      ),
+    ),
+  );
 
-  Future<String> scannerScanAll() => _value(() => _cosmox.scannerScanAll());
+  Future<ScanTask> scannerTaskGet({required BigInt id}) =>
+      _value(() => _cosmox.scannerTaskGet(id: id));
 
-  Future<ScannerStatus> scannerStatus() =>
-      _value(() => _cosmox.scannerStatus());
+  Future<List<ScanTask>> scannerTaskQuery({
+    BigInt? lid,
+    String? status,
+    ScanTaskMode? mode,
+    String? scope,
+    String? sort,
+    BigInt? page,
+    BigInt? pageSize,
+  }) => _value(
+    () => _cosmox.scannerTaskQuery(
+      params: ScanTaskQueryRequest(
+        lid: lid,
+        status: status,
+        mode: mode,
+        scope: scope,
+        sort: sort,
+        page: page,
+        pageSize: pageSize,
+      ),
+    ),
+  );
+
+  Future<ScanTask> scannerTaskCancel({required BigInt id}) =>
+      _value(() => _cosmox.scannerTaskCancel(id: id));
 
   Future<List<Resource>> resourceQuery({required BigInt lid}) =>
       _value(() => _cosmox.resourceQuery(lid: lid));
@@ -311,7 +347,10 @@ class SdkProxy {
   Future<MetadataNode> metadataQuery({
     BigInt? rootNode,
     required BigInt depth,
-  }) => _value(() => _cosmox.metadataQuery(rootNode: rootNode, depth: depth));
+    BigInt? lid,
+  }) => _value(
+    () => _cosmox.metadataQuery(rootNode: rootNode, depth: depth, lid: lid),
+  );
 
   Future<String> search({
     required String keyword,
@@ -351,8 +390,8 @@ class SdkProxy {
   Future<String> resourceGetMetadata({required BigInt rid}) =>
       _value(() => _cosmox.resourceGetMetadata(rid: rid));
 
-  Future<MetadataNode> metadataGet({required BigInt mid}) =>
-      _value(() => _cosmox.metadataGet(mid: mid));
+  Future<MetadataNode> metadataGet({required BigInt rid}) =>
+      _value(() => _cosmox.metadataGet(rid: rid));
 
   Future<String> openapi() => _value(() => _cosmox.openapi());
 
@@ -381,6 +420,28 @@ class SdkProxy {
   Future<void> pluginDisable({required String name}) =>
       _void(() => _cosmox.pluginDisable(name: name));
 
+  Future<void> pluginReload({required String name}) =>
+      _void(() => _cosmox.pluginReload(name: name));
+
+  Future<PluginHealth> pluginHealth({required String name}) =>
+      _value(() => _cosmox.pluginHealth(name: name));
+
+  Future<PluginConfig> pluginGetConfig({required String name}) =>
+      _value(() => _cosmox.pluginGetConfig(name: name));
+
+  Future<void> pluginSetConfig({
+    required String name,
+    required String settings,
+  }) => _void(() => _cosmox.pluginSetConfig(name: name, settings: settings));
+
+  Future<void> pluginCommand({
+    required String name,
+    required String command,
+    List<String> args = const [],
+  }) => _void(
+    () => _cosmox.pluginCommand(name: name, command: command, args: args),
+  );
+
   Future<List<Role>> aclQueryRole() => _value(() => _cosmox.aclQueryRole());
 
   Future<List<Permission>> aclQueryPermission() =>
@@ -404,7 +465,4 @@ class SdkProxy {
     required BigInt rid,
     required BigInt pid,
   }) => _void(() => _cosmox.aclAddPermissionForRole(rid: rid, pid: pid));
-
-  Future<void> scannerAddTask({BigInt? lid, bool? fullScan}) =>
-      _void(() => _cosmox.scannerAddTask(lid: lid, fullScan: fullScan));
 }

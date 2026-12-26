@@ -29,7 +29,7 @@
 
 use crate::api::cosmox::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 408518485;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1630670969;
 
 // Section: executor
 
@@ -1357,7 +1357,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_metadataGet_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
             >>::sse_decode(&mut deserializer);
-            let api_mid = <u64>::sse_decode(&mut deserializer);
+            let api_rid = <u64>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::cosmox::SdkError>(
@@ -1380,7 +1380,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_metadataGet_impl(
                         }
                         let api_that_guard = api_that_guard.unwrap();
                         let output_ok =
-                            crate::api::cosmox::CosmoxSdk::metadataGet(&*api_that_guard, api_mid)
+                            crate::api::cosmox::CosmoxSdk::metadataGet(&*api_that_guard, api_rid)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -1417,6 +1417,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_metadataQuery_impl(
             >>::sse_decode(&mut deserializer);
             let api_rootNode = <Option<u64>>::sse_decode(&mut deserializer);
             let api_depth = <u64>::sse_decode(&mut deserializer);
+            let api_lid = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::cosmox::SdkError>(
@@ -1442,6 +1443,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_metadataQuery_impl(
                             &*api_that_guard,
                             api_rootNode,
                             api_depth,
+                            api_lid,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -1600,6 +1602,70 @@ fn wire__crate__api__cosmox__CosmoxSdk_pathSubPath_impl(
         },
     )
 }
+fn wire__crate__api__cosmox__CosmoxSdk_pluginCommand_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_pluginCommand",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_command = <String>::sse_decode(&mut deserializer);
+            let api_args = <Vec<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::pluginCommand(
+                            &*api_that_guard,
+                            api_name,
+                            api_command,
+                            api_args,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__cosmox__CosmoxSdk_pluginDisable_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1709,6 +1775,124 @@ fn wire__crate__api__cosmox__CosmoxSdk_pluginEnable_impl(
                         let api_that_guard = api_that_guard.unwrap();
                         let output_ok =
                             crate::api::cosmox::CosmoxSdk::pluginEnable(&*api_that_guard, api_name)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_pluginGetConfig_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_pluginGetConfig",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::pluginGetConfig(
+                            &*api_that_guard,
+                            api_name,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_pluginHealth_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_pluginHealth",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::cosmox::CosmoxSdk::pluginHealth(&*api_that_guard, api_name)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -1886,6 +2070,126 @@ fn wire__crate__api__cosmox__CosmoxSdk_pluginQuery_impl(
                             api_name,
                             api_status,
                             api_pluginType,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_pluginReload_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_pluginReload",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::cosmox::CosmoxSdk::pluginReload(&*api_that_guard, api_name)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_pluginSetConfig_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_pluginSetConfig",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_settings = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::pluginSetConfig(
+                            &*api_that_guard,
+                            api_name,
+                            api_settings,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -2320,68 +2624,6 @@ fn wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
         },
     )
 }
-fn wire__crate__api__cosmox__CosmoxSdk_scannerAddTask_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CosmoxSdk_scannerAddTask",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
-            >>::sse_decode(&mut deserializer);
-            let api_lid = <Option<u64>>::sse_decode(&mut deserializer);
-            let api_fullScan = <Option<bool>>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| async move {
-                transform_result_sse::<_, crate::api::cosmox::SdkError>(
-                    (move || async move {
-                        let mut api_that_guard = None;
-                        let decode_indices_ =
-                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
-                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                    &api_that, 0, false,
-                                )],
-                            );
-                        for i in decode_indices_ {
-                            match i {
-                                0 => {
-                                    api_that_guard =
-                                        Some(api_that.lockable_decode_async_ref().await)
-                                }
-                                _ => unreachable!(),
-                            }
-                        }
-                        let api_that_guard = api_that_guard.unwrap();
-                        let output_ok = crate::api::cosmox::CosmoxSdk::scannerAddTask(
-                            &*api_that_guard,
-                            api_lid,
-                            api_fullScan,
-                        )
-                        .await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
 fn wire__crate__api__cosmox__CosmoxSdk_scannerInfo_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2438,7 +2680,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerInfo_impl(
         },
     )
 }
-fn wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(
+fn wire__crate__api__cosmox__CosmoxSdk_scannerTaskAdd_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2446,7 +2688,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CosmoxSdk_scannerScan",
+            debug_name: "CosmoxSdk_scannerTaskAdd",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -2463,7 +2705,128 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
             >>::sse_decode(&mut deserializer);
-            let api_lid = <u64>::sse_decode(&mut deserializer);
+            let api_params =
+                <crate::api::cosmox::ScanTaskAddRequest>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::scannerTaskAdd(
+                            &*api_that_guard,
+                            api_params,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_scannerTaskCancel_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_scannerTaskCancel",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::scannerTaskCancel(
+                            &*api_that_guard,
+                            api_id,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__cosmox__CosmoxSdk_scannerTaskGet_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_scannerTaskGet",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <u64>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::cosmox::SdkError>(
@@ -2486,7 +2849,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(
                         }
                         let api_that_guard = api_that_guard.unwrap();
                         let output_ok =
-                            crate::api::cosmox::CosmoxSdk::scannerScan(&*api_that_guard, api_lid)
+                            crate::api::cosmox::CosmoxSdk::scannerTaskGet(&*api_that_guard, api_id)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -2496,7 +2859,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(
         },
     )
 }
-fn wire__crate__api__cosmox__CosmoxSdk_scannerScanAll_impl(
+fn wire__crate__api__cosmox__CosmoxSdk_scannerTaskQuery_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2504,7 +2867,7 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScanAll_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CosmoxSdk_scannerScanAll",
+            debug_name: "CosmoxSdk_scannerTaskQuery",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -2521,6 +2884,8 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScanAll_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
             >>::sse_decode(&mut deserializer);
+            let api_params =
+                <crate::api::cosmox::ScanTaskQueryRequest>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::cosmox::SdkError>(
@@ -2542,64 +2907,11 @@ fn wire__crate__api__cosmox__CosmoxSdk_scannerScanAll_impl(
                             }
                         }
                         let api_that_guard = api_that_guard.unwrap();
-                        let output_ok =
-                            crate::api::cosmox::CosmoxSdk::scannerScanAll(&*api_that_guard).await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
-fn wire__crate__api__cosmox__CosmoxSdk_scannerStatus_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CosmoxSdk_scannerStatus",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| async move {
-                transform_result_sse::<_, crate::api::cosmox::SdkError>(
-                    (move || async move {
-                        let mut api_that_guard = None;
-                        let decode_indices_ =
-                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
-                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                    &api_that, 0, false,
-                                )],
-                            );
-                        for i in decode_indices_ {
-                            match i {
-                                0 => {
-                                    api_that_guard =
-                                        Some(api_that.lockable_decode_async_ref().await)
-                                }
-                                _ => unreachable!(),
-                            }
-                        }
-                        let api_that_guard = api_that_guard.unwrap();
-                        let output_ok =
-                            crate::api::cosmox::CosmoxSdk::scannerStatus(&*api_that_guard).await?;
+                        let output_ok = crate::api::cosmox::CosmoxSdk::scannerTaskQuery(
+                            &*api_that_guard,
+                            api_params,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -4266,6 +4578,18 @@ const _: fn() = || {
         let _: Option<String> = Permission.description;
     }
     {
+        let PluginConfig = None::<crate::api::cosmox::PluginConfig>.unwrap();
+        let _: String = PluginConfig.id;
+        let _: String = PluginConfig.name;
+        let _: String = PluginConfig.settings;
+    }
+    {
+        let PluginHealth = None::<crate::api::cosmox::PluginHealth>.unwrap();
+        let _: String = PluginHealth.status;
+        let _: Option<String> = PluginHealth.message;
+        let _: Option<String> = PluginHealth.metrics;
+    }
+    {
         let PluginQueryItem = None::<crate::api::cosmox::PluginQueryItem>.unwrap();
         let _: String = PluginQueryItem.name;
         let _: String = PluginQueryItem.version;
@@ -4299,14 +4623,78 @@ const _: fn() = || {
         let _: Option<String> = Role.description;
     }
     {
+        let ScanRun = None::<crate::api::cosmox::ScanRun>.unwrap();
+        let _: u64 = ScanRun.id;
+        let _: u64 = ScanRun.task_id;
+        let _: u64 = ScanRun.lid;
+        let _: String = ScanRun.status;
+        let _: String = ScanRun.stage;
+        let _: u64 = ScanRun.discovered_count;
+        let _: u64 = ScanRun.added_count;
+        let _: u64 = ScanRun.updated_count;
+        let _: u64 = ScanRun.unchanged_count;
+        let _: u64 = ScanRun.removed_count;
+        let _: u64 = ScanRun.scraped_count;
+        let _: Option<String> = ScanRun.started_at;
+        let _: Option<String> = ScanRun.finished_at;
+        let _: Option<String> = ScanRun.last_error;
+    }
+    {
+        let ScanTask = None::<crate::api::cosmox::ScanTask>.unwrap();
+        let _: u64 = ScanTask.id;
+        let _: crate::api::cosmox::ScanTaskMode = ScanTask.mode;
+        let _: crate::api::cosmox::ScanTaskScope = ScanTask.scope;
+        let _: bool = ScanTask.force;
+        let _: Option<i64> = ScanTask.ttl_secs;
+        let _: String = ScanTask.status;
+        let _: String = ScanTask.stage;
+        let _: Option<u64> = ScanTask.current_lid;
+        let _: u64 = ScanTask.discovered_count;
+        let _: u64 = ScanTask.added_count;
+        let _: u64 = ScanTask.updated_count;
+        let _: u64 = ScanTask.unchanged_count;
+        let _: u64 = ScanTask.removed_count;
+        let _: u64 = ScanTask.scraped_count;
+        let _: bool = ScanTask.cancel_requested;
+        let _: Option<String> = ScanTask.started_at;
+        let _: Option<String> = ScanTask.finished_at;
+        let _: Option<String> = ScanTask.last_error;
+        let _: Vec<crate::api::cosmox::ScanRun> = ScanTask.runs;
+    }
+    {
+        let ScanTaskAddRequest = None::<crate::api::cosmox::ScanTaskAddRequest>.unwrap();
+        let _: crate::api::cosmox::ScanTaskMode = ScanTaskAddRequest.mode;
+        let _: crate::api::cosmox::ScanTaskScope = ScanTaskAddRequest.scope;
+        let _: bool = ScanTaskAddRequest.force;
+        let _: Option<i64> = ScanTaskAddRequest.ttl_secs;
+    }
+    {
+        let ScanTaskQueryRequest = None::<crate::api::cosmox::ScanTaskQueryRequest>.unwrap();
+        let _: Option<u64> = ScanTaskQueryRequest.lid;
+        let _: Option<String> = ScanTaskQueryRequest.status;
+        let _: Option<crate::api::cosmox::ScanTaskMode> = ScanTaskQueryRequest.mode;
+        let _: Option<String> = ScanTaskQueryRequest.scope;
+        let _: Option<String> = ScanTaskQueryRequest.sort;
+        let _: Option<u64> = ScanTaskQueryRequest.page;
+        let _: Option<u64> = ScanTaskQueryRequest.page_size;
+    }
+    match None::<crate::api::cosmox::ScanTaskScope>.unwrap() {
+        crate::api::cosmox::ScanTaskScope::All => {}
+        crate::api::cosmox::ScanTaskScope::Library { lid } => {
+            let _: u64 = lid;
+        }
+        crate::api::cosmox::ScanTaskScope::Libraries { lids } => {
+            let _: Vec<u64> = lids;
+        }
+        crate::api::cosmox::ScanTaskScope::Items { lid, rids } => {
+            let _: u64 = lid;
+            let _: Vec<u64> = rids;
+        }
+    }
+    {
         let ScannerInfo = None::<crate::api::cosmox::ScannerInfo>.unwrap();
         let _: bool = ScannerInfo.available;
         let _: Option<String> = ScannerInfo.version;
-    }
-    {
-        let ScannerStatus = None::<crate::api::cosmox::ScannerStatus>.unwrap();
-        let _: bool = ScannerStatus.scanning;
-        let _: Option<u64> = ScannerStatus.current_lid;
     }
     match None::<crate::api::cosmox::SdkError>.unwrap() {
         crate::api::cosmox::SdkError::Unauthenticated => {}
@@ -4747,6 +5135,30 @@ impl SseDecode for Vec<crate::api::cosmox::Role> {
     }
 }
 
+impl SseDecode for Vec<crate::api::cosmox::ScanRun> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::cosmox::ScanRun>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::cosmox::ScanTask> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::cosmox::ScanTask>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::cosmox::Tag> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4894,11 +5306,11 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<bool> {
+impl SseDecode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<bool>::sse_decode(deserializer));
+            return Some(<i64>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -4910,6 +5322,17 @@ impl SseDecode for Option<crate::api::cosmox::LogLevel> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::cosmox::LogLevel>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::cosmox::ScanTaskMode> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::cosmox::ScanTaskMode>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -4959,6 +5382,34 @@ impl SseDecode for crate::api::cosmox::Permission {
             pid: var_pid,
             name: var_name,
             description: var_description,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::PluginConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_settings = <String>::sse_decode(deserializer);
+        return crate::api::cosmox::PluginConfig {
+            id: var_id,
+            name: var_name,
+            settings: var_settings,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::PluginHealth {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_status = <String>::sse_decode(deserializer);
+        let mut var_message = <Option<String>>::sse_decode(deserializer);
+        let mut var_metrics = <Option<String>>::sse_decode(deserializer);
+        return crate::api::cosmox::PluginHealth {
+            status: var_status,
+            message: var_message,
+            metrics: var_metrics,
         };
     }
 }
@@ -5063,6 +5514,169 @@ impl SseDecode for crate::api::cosmox::Role {
     }
 }
 
+impl SseDecode for crate::api::cosmox::ScanRun {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <u64>::sse_decode(deserializer);
+        let mut var_taskId = <u64>::sse_decode(deserializer);
+        let mut var_lid = <u64>::sse_decode(deserializer);
+        let mut var_status = <String>::sse_decode(deserializer);
+        let mut var_stage = <String>::sse_decode(deserializer);
+        let mut var_discoveredCount = <u64>::sse_decode(deserializer);
+        let mut var_addedCount = <u64>::sse_decode(deserializer);
+        let mut var_updatedCount = <u64>::sse_decode(deserializer);
+        let mut var_unchangedCount = <u64>::sse_decode(deserializer);
+        let mut var_removedCount = <u64>::sse_decode(deserializer);
+        let mut var_scrapedCount = <u64>::sse_decode(deserializer);
+        let mut var_startedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_finishedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_lastError = <Option<String>>::sse_decode(deserializer);
+        return crate::api::cosmox::ScanRun {
+            id: var_id,
+            task_id: var_taskId,
+            lid: var_lid,
+            status: var_status,
+            stage: var_stage,
+            discovered_count: var_discoveredCount,
+            added_count: var_addedCount,
+            updated_count: var_updatedCount,
+            unchanged_count: var_unchangedCount,
+            removed_count: var_removedCount,
+            scraped_count: var_scrapedCount,
+            started_at: var_startedAt,
+            finished_at: var_finishedAt,
+            last_error: var_lastError,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ScanTask {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <u64>::sse_decode(deserializer);
+        let mut var_mode = <crate::api::cosmox::ScanTaskMode>::sse_decode(deserializer);
+        let mut var_scope = <crate::api::cosmox::ScanTaskScope>::sse_decode(deserializer);
+        let mut var_force = <bool>::sse_decode(deserializer);
+        let mut var_ttlSecs = <Option<i64>>::sse_decode(deserializer);
+        let mut var_status = <String>::sse_decode(deserializer);
+        let mut var_stage = <String>::sse_decode(deserializer);
+        let mut var_currentLid = <Option<u64>>::sse_decode(deserializer);
+        let mut var_discoveredCount = <u64>::sse_decode(deserializer);
+        let mut var_addedCount = <u64>::sse_decode(deserializer);
+        let mut var_updatedCount = <u64>::sse_decode(deserializer);
+        let mut var_unchangedCount = <u64>::sse_decode(deserializer);
+        let mut var_removedCount = <u64>::sse_decode(deserializer);
+        let mut var_scrapedCount = <u64>::sse_decode(deserializer);
+        let mut var_cancelRequested = <bool>::sse_decode(deserializer);
+        let mut var_startedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_finishedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_lastError = <Option<String>>::sse_decode(deserializer);
+        let mut var_runs = <Vec<crate::api::cosmox::ScanRun>>::sse_decode(deserializer);
+        return crate::api::cosmox::ScanTask {
+            id: var_id,
+            mode: var_mode,
+            scope: var_scope,
+            force: var_force,
+            ttl_secs: var_ttlSecs,
+            status: var_status,
+            stage: var_stage,
+            current_lid: var_currentLid,
+            discovered_count: var_discoveredCount,
+            added_count: var_addedCount,
+            updated_count: var_updatedCount,
+            unchanged_count: var_unchangedCount,
+            removed_count: var_removedCount,
+            scraped_count: var_scrapedCount,
+            cancel_requested: var_cancelRequested,
+            started_at: var_startedAt,
+            finished_at: var_finishedAt,
+            last_error: var_lastError,
+            runs: var_runs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ScanTaskAddRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mode = <crate::api::cosmox::ScanTaskMode>::sse_decode(deserializer);
+        let mut var_scope = <crate::api::cosmox::ScanTaskScope>::sse_decode(deserializer);
+        let mut var_force = <bool>::sse_decode(deserializer);
+        let mut var_ttlSecs = <Option<i64>>::sse_decode(deserializer);
+        return crate::api::cosmox::ScanTaskAddRequest {
+            mode: var_mode,
+            scope: var_scope,
+            force: var_force,
+            ttl_secs: var_ttlSecs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ScanTaskMode {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::cosmox::ScanTaskMode::Scan,
+            1 => crate::api::cosmox::ScanTaskMode::Refresh,
+            _ => unreachable!("Invalid variant for ScanTaskMode: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ScanTaskQueryRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_lid = <Option<u64>>::sse_decode(deserializer);
+        let mut var_status = <Option<String>>::sse_decode(deserializer);
+        let mut var_mode = <Option<crate::api::cosmox::ScanTaskMode>>::sse_decode(deserializer);
+        let mut var_scope = <Option<String>>::sse_decode(deserializer);
+        let mut var_sort = <Option<String>>::sse_decode(deserializer);
+        let mut var_page = <Option<u64>>::sse_decode(deserializer);
+        let mut var_pageSize = <Option<u64>>::sse_decode(deserializer);
+        return crate::api::cosmox::ScanTaskQueryRequest {
+            lid: var_lid,
+            status: var_status,
+            mode: var_mode,
+            scope: var_scope,
+            sort: var_sort,
+            page: var_page,
+            page_size: var_pageSize,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ScanTaskScope {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::api::cosmox::ScanTaskScope::All;
+            }
+            1 => {
+                let mut var_lid = <u64>::sse_decode(deserializer);
+                return crate::api::cosmox::ScanTaskScope::Library { lid: var_lid };
+            }
+            2 => {
+                let mut var_lids = <Vec<u64>>::sse_decode(deserializer);
+                return crate::api::cosmox::ScanTaskScope::Libraries { lids: var_lids };
+            }
+            3 => {
+                let mut var_lid = <u64>::sse_decode(deserializer);
+                let mut var_rids = <Vec<u64>>::sse_decode(deserializer);
+                return crate::api::cosmox::ScanTaskScope::Items {
+                    lid: var_lid,
+                    rids: var_rids,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
 impl SseDecode for crate::api::cosmox::ScannerInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5071,18 +5685,6 @@ impl SseDecode for crate::api::cosmox::ScannerInfo {
         return crate::api::cosmox::ScannerInfo {
             available: var_available,
             version: var_version,
-        };
-    }
-}
-
-impl SseDecode for crate::api::cosmox::ScannerStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_scanning = <bool>::sse_decode(deserializer);
-        let mut var_currentLid = <Option<u64>>::sse_decode(deserializer);
-        return crate::api::cosmox::ScannerStatus {
-            scanning: var_scanning,
-            current_lid: var_currentLid,
         };
     }
 }
@@ -5402,174 +6004,201 @@ fn pde_ffi_dispatcher_primary_impl(
         27 => {
             wire__crate__api__cosmox__CosmoxSdk_pathSubPath_impl(port, ptr, rust_vec_len, data_len)
         }
-        28 => wire__crate__api__cosmox__CosmoxSdk_pluginDisable_impl(
+        28 => wire__crate__api__cosmox__CosmoxSdk_pluginCommand_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => {
+        29 => wire__crate__api__cosmox__CosmoxSdk_pluginDisable_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        30 => {
             wire__crate__api__cosmox__CosmoxSdk_pluginEnable_impl(port, ptr, rust_vec_len, data_len)
         }
-        30 => {
-            wire__crate__api__cosmox__CosmoxSdk_pluginInfo_impl(port, ptr, rust_vec_len, data_len)
-        }
-        31 => wire__crate__api__cosmox__CosmoxSdk_pluginInstall_impl(
+        31 => wire__crate__api__cosmox__CosmoxSdk_pluginGetConfig_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         32 => {
+            wire__crate__api__cosmox__CosmoxSdk_pluginHealth_impl(port, ptr, rust_vec_len, data_len)
+        }
+        33 => {
+            wire__crate__api__cosmox__CosmoxSdk_pluginInfo_impl(port, ptr, rust_vec_len, data_len)
+        }
+        34 => wire__crate__api__cosmox__CosmoxSdk_pluginInstall_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        35 => {
             wire__crate__api__cosmox__CosmoxSdk_pluginQuery_impl(port, ptr, rust_vec_len, data_len)
         }
-        33 => wire__crate__api__cosmox__CosmoxSdk_pluginUninstall_impl(
+        36 => {
+            wire__crate__api__cosmox__CosmoxSdk_pluginReload_impl(port, ptr, rust_vec_len, data_len)
+        }
+        37 => wire__crate__api__cosmox__CosmoxSdk_pluginSetConfig_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => {
+        38 => wire__crate__api__cosmox__CosmoxSdk_pluginUninstall_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        39 => {
             wire__crate__api__cosmox__CosmoxSdk_resourceAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__cosmox__CosmoxSdk_resourceAddTag_impl(
+        40 => wire__crate__api__cosmox__CosmoxSdk_resourceAddTag_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__cosmox__CosmoxSdk_resourceDelete_impl(
+        41 => wire__crate__api__cosmox__CosmoxSdk_resourceDelete_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => {
+        42 => {
             wire__crate__api__cosmox__CosmoxSdk_resourceGet_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__cosmox__CosmoxSdk_resourceGetMetadata_impl(
+        43 => wire__crate__api__cosmox__CosmoxSdk_resourceGetMetadata_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
+        44 => wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__cosmox__CosmoxSdk_scannerAddTask_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        41 => {
+        45 => {
             wire__crate__api__cosmox__CosmoxSdk_scannerInfo_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => {
-            wire__crate__api__cosmox__CosmoxSdk_scannerScan_impl(port, ptr, rust_vec_len, data_len)
-        }
-        43 => wire__crate__api__cosmox__CosmoxSdk_scannerScanAll_impl(
+        46 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskAdd_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__cosmox__CosmoxSdk_scannerStatus_impl(
+        47 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskCancel_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__cosmox__CosmoxSdk_search_impl(port, ptr, rust_vec_len, data_len),
-        48 => {
+        48 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskGet_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        49 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskQuery_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        50 => wire__crate__api__cosmox__CosmoxSdk_search_impl(port, ptr, rust_vec_len, data_len),
+        53 => {
             wire__crate__api__cosmox__CosmoxSdk_systemAbout_impl(port, ptr, rust_vec_len, data_len)
         }
-        49 => wire__crate__api__cosmox__CosmoxSdk_systemDeleteAll_impl(
+        54 => wire__crate__api__cosmox__CosmoxSdk_systemDeleteAll_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => {
+        55 => {
             wire__crate__api__cosmox__CosmoxSdk_systemInfo_impl(port, ptr, rust_vec_len, data_len)
         }
-        51 => wire__crate__api__cosmox__CosmoxSdk_systemLog_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__cosmox__CosmoxSdk_systemLogFiles_impl(
+        56 => wire__crate__api__cosmox__CosmoxSdk_systemLog_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__cosmox__CosmoxSdk_systemLogFiles_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__cosmox__CosmoxSdk_systemRestart_impl(
+        58 => wire__crate__api__cosmox__CosmoxSdk_systemRestart_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__cosmox__CosmoxSdk_systemShutdown_impl(
+        59 => wire__crate__api__cosmox__CosmoxSdk_systemShutdown_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__cosmox__CosmoxSdk_tagAdd_impl(port, ptr, rust_vec_len, data_len),
-        56 => {
+        60 => wire__crate__api__cosmox__CosmoxSdk_tagAdd_impl(port, ptr, rust_vec_len, data_len),
+        61 => {
             wire__crate__api__cosmox__CosmoxSdk_tagCatalog_impl(port, ptr, rust_vec_len, data_len)
         }
-        57 => wire__crate__api__cosmox__CosmoxSdk_tagGet_impl(port, ptr, rust_vec_len, data_len),
-        58 => {
+        62 => wire__crate__api__cosmox__CosmoxSdk_tagGet_impl(port, ptr, rust_vec_len, data_len),
+        63 => {
             wire__crate__api__cosmox__CosmoxSdk_tagGroupAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        59 => wire__crate__api__cosmox__CosmoxSdk_tagGroupDelete_impl(
+        64 => wire__crate__api__cosmox__CosmoxSdk_tagGroupDelete_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => {
+        65 => {
             wire__crate__api__cosmox__CosmoxSdk_tagGroupGet_impl(port, ptr, rust_vec_len, data_len)
         }
-        61 => wire__crate__api__cosmox__CosmoxSdk_tagGroupQuery_impl(
+        66 => wire__crate__api__cosmox__CosmoxSdk_tagGroupQuery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(port, ptr, rust_vec_len, data_len),
-        63 => {
+        67 => wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(port, ptr, rust_vec_len, data_len),
+        68 => {
             wire__crate__api__cosmox__CosmoxSdk_userDelete_impl(port, ptr, rust_vec_len, data_len)
         }
-        64 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
+        69 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => {
+        72 => {
             wire__crate__api__cosmox__CosmoxSdk_userRegister_impl(port, ptr, rust_vec_len, data_len)
         }
-        68 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
+        73 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => {
+        74 => {
             wire__crate__api__cosmox__CosmoxSdk_userRoleAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        70 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
+        75 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5585,8 +6214,8 @@ fn pde_ffi_dispatcher_sync_impl(
         9 => wire__crate__api__cosmox__CosmoxSdk_getToken_impl(ptr, rust_vec_len, data_len),
         20 => wire__crate__api__cosmox__CosmoxSdk_logout_impl(ptr, rust_vec_len, data_len),
         25 => wire__crate__api__cosmox__CosmoxSdk_new_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__cosmox__CosmoxSdk_setToken_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__cosmox__CosmoxSdk_staticItem_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__cosmox__CosmoxSdk_setToken_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__cosmox__CosmoxSdk_staticItem_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5869,6 +6498,50 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::Permission
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::PluginConfig> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.settings.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::PluginConfig>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::PluginConfig>>
+    for crate::api::cosmox::PluginConfig
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::PluginConfig> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::PluginHealth> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.status.into_into_dart().into_dart(),
+            self.0.message.into_into_dart().into_dart(),
+            self.0.metrics.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::PluginHealth>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::PluginHealth>>
+    for crate::api::cosmox::PluginHealth
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::PluginHealth> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::PluginQueryItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -5966,6 +6639,181 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::Role>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanRun> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.task_id.into_into_dart().into_dart(),
+            self.0.lid.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.stage.into_into_dart().into_dart(),
+            self.0.discovered_count.into_into_dart().into_dart(),
+            self.0.added_count.into_into_dart().into_dart(),
+            self.0.updated_count.into_into_dart().into_dart(),
+            self.0.unchanged_count.into_into_dart().into_dart(),
+            self.0.removed_count.into_into_dart().into_dart(),
+            self.0.scraped_count.into_into_dart().into_dart(),
+            self.0.started_at.into_into_dart().into_dart(),
+            self.0.finished_at.into_into_dart().into_dart(),
+            self.0.last_error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanRun>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanRun>>
+    for crate::api::cosmox::ScanRun
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanRun> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanTask> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.mode.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
+            self.0.force.into_into_dart().into_dart(),
+            self.0.ttl_secs.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.stage.into_into_dart().into_dart(),
+            self.0.current_lid.into_into_dart().into_dart(),
+            self.0.discovered_count.into_into_dart().into_dart(),
+            self.0.added_count.into_into_dart().into_dart(),
+            self.0.updated_count.into_into_dart().into_dart(),
+            self.0.unchanged_count.into_into_dart().into_dart(),
+            self.0.removed_count.into_into_dart().into_dart(),
+            self.0.scraped_count.into_into_dart().into_dart(),
+            self.0.cancel_requested.into_into_dart().into_dart(),
+            self.0.started_at.into_into_dart().into_dart(),
+            self.0.finished_at.into_into_dart().into_dart(),
+            self.0.last_error.into_into_dart().into_dart(),
+            self.0.runs.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanTask>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanTask>>
+    for crate::api::cosmox::ScanTask
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanTask> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanTaskAddRequest> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.mode.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
+            self.0.force.into_into_dart().into_dart(),
+            self.0.ttl_secs.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanTaskAddRequest>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanTaskAddRequest>>
+    for crate::api::cosmox::ScanTaskAddRequest
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanTaskAddRequest> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanTaskMode> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::cosmox::ScanTaskMode::Scan => 0.into_dart(),
+            crate::api::cosmox::ScanTaskMode::Refresh => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanTaskMode>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanTaskMode>>
+    for crate::api::cosmox::ScanTaskMode
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanTaskMode> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanTaskQueryRequest> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.lid.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.mode.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
+            self.0.sort.into_into_dart().into_dart(),
+            self.0.page.into_into_dart().into_dart(),
+            self.0.page_size.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanTaskQueryRequest>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanTaskQueryRequest>>
+    for crate::api::cosmox::ScanTaskQueryRequest
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanTaskQueryRequest> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScanTaskScope> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::cosmox::ScanTaskScope::All => [0.into_dart()].into_dart(),
+            crate::api::cosmox::ScanTaskScope::Library { lid } => {
+                [1.into_dart(), lid.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::cosmox::ScanTaskScope::Libraries { lids } => {
+                [2.into_dart(), lids.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::cosmox::ScanTaskScope::Items { lid, rids } => [
+                3.into_dart(),
+                lid.into_into_dart().into_dart(),
+                rids.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ScanTaskScope>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScanTaskScope>>
+    for crate::api::cosmox::ScanTaskScope
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScanTaskScope> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScannerInfo> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -5983,27 +6831,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScannerInf
     for crate::api::cosmox::ScannerInfo
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScannerInfo> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ScannerStatus> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.scanning.into_into_dart().into_dart(),
-            self.0.current_lid.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::cosmox::ScannerStatus>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ScannerStatus>>
-    for crate::api::cosmox::ScannerStatus
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ScannerStatus> {
         self.into()
     }
 }
@@ -6531,6 +7358,26 @@ impl SseEncode for Vec<crate::api::cosmox::Role> {
     }
 }
 
+impl SseEncode for Vec<crate::api::cosmox::ScanRun> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::cosmox::ScanRun>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::cosmox::ScanTask> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::cosmox::ScanTask>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::cosmox::Tag> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6650,12 +7497,12 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<bool> {
+impl SseEncode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <bool>::sse_encode(value, serializer);
+            <i64>::sse_encode(value, serializer);
         }
     }
 }
@@ -6666,6 +7513,16 @@ impl SseEncode for Option<crate::api::cosmox::LogLevel> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::cosmox::LogLevel>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::cosmox::ScanTaskMode> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::cosmox::ScanTaskMode>::sse_encode(value, serializer);
         }
     }
 }
@@ -6706,6 +7563,24 @@ impl SseEncode for crate::api::cosmox::Permission {
         <u64>::sse_encode(self.pid, serializer);
         <String>::sse_encode(self.name, serializer);
         <Option<String>>::sse_encode(self.description, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::PluginConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.settings, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::PluginHealth {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.status, serializer);
+        <Option<String>>::sse_encode(self.message, serializer);
+        <Option<String>>::sse_encode(self.metrics, serializer);
     }
 }
 
@@ -6777,19 +7652,122 @@ impl SseEncode for crate::api::cosmox::Role {
     }
 }
 
+impl SseEncode for crate::api::cosmox::ScanRun {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.id, serializer);
+        <u64>::sse_encode(self.task_id, serializer);
+        <u64>::sse_encode(self.lid, serializer);
+        <String>::sse_encode(self.status, serializer);
+        <String>::sse_encode(self.stage, serializer);
+        <u64>::sse_encode(self.discovered_count, serializer);
+        <u64>::sse_encode(self.added_count, serializer);
+        <u64>::sse_encode(self.updated_count, serializer);
+        <u64>::sse_encode(self.unchanged_count, serializer);
+        <u64>::sse_encode(self.removed_count, serializer);
+        <u64>::sse_encode(self.scraped_count, serializer);
+        <Option<String>>::sse_encode(self.started_at, serializer);
+        <Option<String>>::sse_encode(self.finished_at, serializer);
+        <Option<String>>::sse_encode(self.last_error, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ScanTask {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.id, serializer);
+        <crate::api::cosmox::ScanTaskMode>::sse_encode(self.mode, serializer);
+        <crate::api::cosmox::ScanTaskScope>::sse_encode(self.scope, serializer);
+        <bool>::sse_encode(self.force, serializer);
+        <Option<i64>>::sse_encode(self.ttl_secs, serializer);
+        <String>::sse_encode(self.status, serializer);
+        <String>::sse_encode(self.stage, serializer);
+        <Option<u64>>::sse_encode(self.current_lid, serializer);
+        <u64>::sse_encode(self.discovered_count, serializer);
+        <u64>::sse_encode(self.added_count, serializer);
+        <u64>::sse_encode(self.updated_count, serializer);
+        <u64>::sse_encode(self.unchanged_count, serializer);
+        <u64>::sse_encode(self.removed_count, serializer);
+        <u64>::sse_encode(self.scraped_count, serializer);
+        <bool>::sse_encode(self.cancel_requested, serializer);
+        <Option<String>>::sse_encode(self.started_at, serializer);
+        <Option<String>>::sse_encode(self.finished_at, serializer);
+        <Option<String>>::sse_encode(self.last_error, serializer);
+        <Vec<crate::api::cosmox::ScanRun>>::sse_encode(self.runs, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ScanTaskAddRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::cosmox::ScanTaskMode>::sse_encode(self.mode, serializer);
+        <crate::api::cosmox::ScanTaskScope>::sse_encode(self.scope, serializer);
+        <bool>::sse_encode(self.force, serializer);
+        <Option<i64>>::sse_encode(self.ttl_secs, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ScanTaskMode {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::cosmox::ScanTaskMode::Scan => 0,
+                crate::api::cosmox::ScanTaskMode::Refresh => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ScanTaskQueryRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<u64>>::sse_encode(self.lid, serializer);
+        <Option<String>>::sse_encode(self.status, serializer);
+        <Option<crate::api::cosmox::ScanTaskMode>>::sse_encode(self.mode, serializer);
+        <Option<String>>::sse_encode(self.scope, serializer);
+        <Option<String>>::sse_encode(self.sort, serializer);
+        <Option<u64>>::sse_encode(self.page, serializer);
+        <Option<u64>>::sse_encode(self.page_size, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ScanTaskScope {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::cosmox::ScanTaskScope::All => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::api::cosmox::ScanTaskScope::Library { lid } => {
+                <i32>::sse_encode(1, serializer);
+                <u64>::sse_encode(lid, serializer);
+            }
+            crate::api::cosmox::ScanTaskScope::Libraries { lids } => {
+                <i32>::sse_encode(2, serializer);
+                <Vec<u64>>::sse_encode(lids, serializer);
+            }
+            crate::api::cosmox::ScanTaskScope::Items { lid, rids } => {
+                <i32>::sse_encode(3, serializer);
+                <u64>::sse_encode(lid, serializer);
+                <Vec<u64>>::sse_encode(rids, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
 impl SseEncode for crate::api::cosmox::ScannerInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.available, serializer);
         <Option<String>>::sse_encode(self.version, serializer);
-    }
-}
-
-impl SseEncode for crate::api::cosmox::ScannerStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.scanning, serializer);
-        <Option<u64>>::sse_encode(self.current_lid, serializer);
     }
 }
 
@@ -6967,7 +7945,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -7006,7 +7984,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

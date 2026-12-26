@@ -1,8 +1,9 @@
 pub use cosmox_sdk::types::{
     DeviceQueryRequest, DeviceSession, InitStatus, LibrariesRelatedTags, Library, LibraryPath,
-    LibraryQueryRequest, LibraryType, LogLevel, LogFileInfo, Metadata, MetadataType, Permission,
-    PluginQueryItem, PushResponse, Resource, ResourceQueryRequest, Role, ScannerInfo,
-    ScannerStatus, SearchRequest, SystemInfo, SystemLogRequest, SystemLogResponse, Tag,
+    LibraryQueryRequest, LibraryType, LogFileInfo, LogLevel, Metadata, MetadataType, Permission,
+    PluginConfig, PluginHealth, PluginQueryItem, PushResponse, Resource, ResourceQueryRequest,
+    Role, ScanRun, ScanTask, ScanTaskAddRequest, ScanTaskMode, ScanTaskQueryRequest, ScanTaskScope,
+    ScannerInfo, SearchRequest, SystemInfo, SystemLogRequest, SystemLogResponse, Tag,
     TagCatalogEntry, TagGroup, TagQueryRequest, User, UserLogin, UserLoginIdent, UserQueryRequest,
     UserResp,
 };
@@ -105,12 +106,6 @@ pub struct _ScannerInfo {
     pub version: Option<String>,
 }
 
-#[flutter_rust_bridge::frb(mirror(ScannerStatus))]
-pub struct _ScannerStatus {
-    pub scanning: bool,
-    pub current_lid: Option<u64>,
-}
-
 #[flutter_rust_bridge::frb(mirror(UserResp))]
 pub struct _UserResp {
     pub uid: u64,
@@ -156,6 +151,94 @@ pub struct _PluginQueryItem {
     pub enabled: bool,
     pub plugin_type: String,
     pub error: Option<String>,
+}
+
+#[flutter_rust_bridge::frb(mirror(PluginConfig))]
+pub struct _PluginConfig {
+    pub id: String,
+    pub name: String,
+    pub settings: String,
+}
+
+#[flutter_rust_bridge::frb(mirror(PluginHealth))]
+pub struct _PluginHealth {
+    pub status: String,
+    pub message: Option<String>,
+    pub metrics: Option<String>,
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanTaskMode))]
+pub enum _ScanTaskMode {
+    Scan,
+    Refresh,
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanTaskScope))]
+pub enum _ScanTaskScope {
+    All,
+    Library { lid: u64 },
+    Libraries { lids: Vec<u64> },
+    Items { lid: u64, rids: Vec<u64> },
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanTaskAddRequest))]
+pub struct _ScanTaskAddRequest {
+    pub mode: ScanTaskMode,
+    pub scope: ScanTaskScope,
+    pub force: bool,
+    pub ttl_secs: Option<i64>,
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanTaskQueryRequest))]
+pub struct _ScanTaskQueryRequest {
+    pub lid: Option<u64>,
+    pub status: Option<String>,
+    pub mode: Option<ScanTaskMode>,
+    pub scope: Option<String>,
+    pub sort: Option<String>,
+    pub page: Option<u64>,
+    pub page_size: Option<u64>,
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanRun))]
+pub struct _ScanRun {
+    pub id: u64,
+    pub task_id: u64,
+    pub lid: u64,
+    pub status: String,
+    pub stage: String,
+    pub discovered_count: u64,
+    pub added_count: u64,
+    pub updated_count: u64,
+    pub unchanged_count: u64,
+    pub removed_count: u64,
+    pub scraped_count: u64,
+    pub started_at: Option<String>,
+    pub finished_at: Option<String>,
+    pub last_error: Option<String>,
+}
+
+#[flutter_rust_bridge::frb(mirror(ScanTask))]
+pub struct _ScanTask {
+    pub id: u64,
+    pub mode: ScanTaskMode,
+    pub scope: ScanTaskScope,
+    pub force: bool,
+    pub ttl_secs: Option<i64>,
+    pub status: String,
+    pub stage: String,
+    pub current_lid: Option<u64>,
+    pub discovered_count: u64,
+    pub added_count: u64,
+    pub updated_count: u64,
+    pub unchanged_count: u64,
+    pub removed_count: u64,
+    pub scraped_count: u64,
+    pub cancel_requested: bool,
+    pub started_at: Option<String>,
+    pub finished_at: Option<String>,
+    pub last_error: Option<String>,
+    pub runs: Vec<ScanRun>,
 }
 
 #[flutter_rust_bridge::frb(mirror(Role))]
@@ -567,20 +650,27 @@ impl CosmoxSdk {
     // Scanner
     // -----------------------------------------------------------------------
 
-    pub async fn scannerScan(&self, lid: u64) -> Result<String, SdkError> {
-        self.api.scanner_scan(lid).await
+    pub async fn scannerTaskAdd(&self, params: ScanTaskAddRequest) -> Result<ScanTask, SdkError> {
+        self.api.scanner_task_add(params).await
     }
 
-    pub async fn scannerScanAll(&self) -> Result<String, SdkError> {
-        self.api.scanner_scan_all().await
+    pub async fn scannerTaskGet(&self, id: u64) -> Result<ScanTask, SdkError> {
+        self.api.scanner_task_get(id).await
+    }
+
+    pub async fn scannerTaskQuery(
+        &self,
+        params: ScanTaskQueryRequest,
+    ) -> Result<Vec<ScanTask>, SdkError> {
+        self.api.scanner_task_query(params).await
+    }
+
+    pub async fn scannerTaskCancel(&self, id: u64) -> Result<ScanTask, SdkError> {
+        self.api.scanner_task_cancel(id).await
     }
 
     pub async fn scannerInfo(&self) -> Result<ScannerInfo, SdkError> {
         self.api.scanner_info().await
-    }
-
-    pub async fn scannerStatus(&self) -> Result<ScannerStatus, SdkError> {
-        self.api.scanner_get_status().await
     }
 
     // -----------------------------------------------------------------------
@@ -741,19 +831,20 @@ impl CosmoxSdk {
         &self,
         rootNode: Option<u64>,
         depth: u64,
+        lid: Option<u64>,
     ) -> Result<MetadataNode, SdkError> {
         let key = rootNode
             .map(cosmox_sdk::types::MetadataQueryKey::Id)
             .unwrap_or(cosmox_sdk::types::MetadataQueryKey::Root);
         self.api
-            .metadata_query::<()>(key, depth as usize)
+            .metadata_query::<()>(key, depth as usize, lid)
             .await
             .map(MetadataNode::from)
     }
 
-    pub async fn metadataGet(&self, mid: u64) -> Result<MetadataNode, SdkError> {
+    pub async fn metadataGet(&self, rid: u64) -> Result<MetadataNode, SdkError> {
         self.api
-            .metadata_get::<()>(mid)
+            .metadata_get::<()>(rid)
             .await
             .map(MetadataNode::from)
     }
@@ -834,6 +925,31 @@ impl CosmoxSdk {
         self.api.plugin_disable(name).await
     }
 
+    pub async fn pluginReload(&self, name: String) -> Result<(), SdkError> {
+        self.api.plugin_reload(name).await
+    }
+
+    pub async fn pluginHealth(&self, name: String) -> Result<PluginHealth, SdkError> {
+        self.api.plugin_health(name).await
+    }
+
+    pub async fn pluginGetConfig(&self, name: String) -> Result<PluginConfig, SdkError> {
+        self.api.plugin_get_config(name).await
+    }
+
+    pub async fn pluginSetConfig(&self, name: String, settings: String) -> Result<(), SdkError> {
+        self.api.plugin_set_config(name, settings).await
+    }
+
+    pub async fn pluginCommand(
+        &self,
+        name: String,
+        command: String,
+        args: Vec<String>,
+    ) -> Result<(), SdkError> {
+        self.api.plugin_command(name, command, args).await
+    }
+
     // -----------------------------------------------------------------------
     // ACL
     // -----------------------------------------------------------------------
@@ -879,23 +995,6 @@ impl CosmoxSdk {
             .acl_add_permission_for_role(cosmox_sdk::types::RoleLinkPermissionAddRequest {
                 rid,
                 pid,
-            })
-            .await
-    }
-
-    // -----------------------------------------------------------------------
-    // Scanner (cont.)
-    // -----------------------------------------------------------------------
-
-    pub async fn scannerAddTask(
-        &self,
-        lid: Option<u64>,
-        fullScan: Option<bool>,
-    ) -> Result<(), SdkError> {
-        self.api
-            .scanner_add_task(cosmox_sdk::types::ScannerTaskAddRequest {
-                lid,
-                full_scan: fullScan,
             })
             .await
     }

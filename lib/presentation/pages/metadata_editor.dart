@@ -14,6 +14,7 @@ class MetadataEditorPage extends StatefulWidget {
 class _MetadataEditorPageState extends State<MetadataEditorPage> {
   final Logger _logger = Logger('MetadataEditorPage');
   final _rootNodeController = TextEditingController();
+  final _libraryIdController = TextEditingController();
   final _depthController = TextEditingController(text: '3');
 
   bool _loading = false;
@@ -29,6 +30,7 @@ class _MetadataEditorPageState extends State<MetadataEditorPage> {
   @override
   void dispose() {
     _rootNodeController.dispose();
+    _libraryIdController.dispose();
     _depthController.dispose();
     super.dispose();
   }
@@ -42,11 +44,14 @@ class _MetadataEditorPageState extends State<MetadataEditorPage> {
     try {
       final rootNodeText = _rootNodeController.text.trim();
       final rootNode = rootNodeText.isEmpty ? null : int.tryParse(rootNodeText);
+      final lidText = _libraryIdController.text.trim();
+      final lid = lidText.isEmpty ? null : int.tryParse(lidText);
       final depth = int.tryParse(_depthController.text) ?? 3;
 
       _root = await SdkProxy.instance.metadataQuery(
         rootNode: rootNode == null ? null : BigInt.from(rootNode),
         depth: BigInt.from(depth),
+        lid: lid == null ? null : BigInt.from(lid),
       );
     } catch (e) {
       _logger.severe('Metadata query failed', e);
@@ -74,10 +79,13 @@ class _MetadataEditorPageState extends State<MetadataEditorPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       color: cs.surface,
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
-            width: 100,
+            width: 150,
             child: TextField(
               controller: _rootNodeController,
               decoration: const InputDecoration(
@@ -88,7 +96,18 @@ class _MetadataEditorPageState extends State<MetadataEditorPage> {
               style: const TextStyle(fontSize: 13),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(
+            width: 150,
+            child: TextField(
+              controller: _libraryIdController,
+              decoration: const InputDecoration(
+                labelText: 'Library ID (optional)',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
           SizedBox(
             width: 80,
             child: TextField(
@@ -101,7 +120,6 @@ class _MetadataEditorPageState extends State<MetadataEditorPage> {
               style: const TextStyle(fontSize: 13),
             ),
           ),
-          const SizedBox(width: 12),
           FilledButton.icon(
             onPressed: _loading ? null : _fetch,
             icon: _loading

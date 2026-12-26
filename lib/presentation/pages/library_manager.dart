@@ -34,11 +34,21 @@ class _LibraryManagerPageState extends State<LibraryManagerPage> {
   }
 
   void _scanLibrary(BigInt lid) async {
+    final scanStarted = AppLocalizations.of(context)!.scanStarted;
     try {
-      final result = await SdkProxy.instance.scannerScan(lid: lid);
-      _logger.fine(result);
+      final task = await SdkProxy.instance.scannerTaskAdd(
+        mode: ScanTaskMode.scan,
+        scope: ScanTaskScope.library_(lid: lid),
+      );
+      _logger.fine('Scan task submitted: ${task.id}');
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(scanStarted)),
+      );
     } catch (error) {
       _logger.severe("Failed to scan library", error);
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text('Failed to start scan: $error')),
+      );
     }
   }
 

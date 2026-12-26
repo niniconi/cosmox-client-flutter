@@ -6,6 +6,7 @@ import 'package:cosmox_client_flutter/presentation/widgets/dialog.dart';
 import 'package:cosmox_client_flutter/l10n/app_localizations.dart';
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:cosmox_client_flutter/core/app_info.dart';
+import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 
 class LineChartSample2 extends StatefulWidget {
   const LineChartSample2({super.key});
@@ -341,16 +342,18 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  void _performSdkAction({
+  Future<void> _performSdkAction({
     required String successMessage,
-    required void Function() action,
-  }) {
+    required Future<void> Function() action,
+  }) async {
     try {
-      action();
+      await action();
       _logger.info('[Dashboard] Server action completed');
+      if (!mounted) return;
       _showSuccessSnackbar(successMessage);
     } catch (error) {
       _logger.severe('[Dashboard] Server action error', error);
+      if (!mounted) return;
       _showErrorSnackbar("Network error occurred");
     }
   }
@@ -491,7 +494,12 @@ class _DashboardPageState extends State<DashboardPage> {
                               successMessage: AppLocalizations.of(
                                 context,
                               )!.scanStarted,
-                              action: () => SdkProxy.instance.scannerScanAll(),
+                              action: () async {
+                                await SdkProxy.instance.scannerTaskAdd(
+                                  mode: ScanTaskMode.scan,
+                                  scope: const ScanTaskScope.all(),
+                                );
+                              },
                             ),
                             child: Text(
                               AppLocalizations.of(context)!.globalScan,

@@ -61,10 +61,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
-  bool dco_decode_box_autoadd_bool(dynamic raw);
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
   LogLevel dco_decode_box_autoadd_log_level(dynamic raw);
+
+  @protected
+  ScanTaskAddRequest dco_decode_box_autoadd_scan_task_add_request(dynamic raw);
+
+  @protected
+  ScanTaskMode dco_decode_box_autoadd_scan_task_mode(dynamic raw);
+
+  @protected
+  ScanTaskQueryRequest dco_decode_box_autoadd_scan_task_query_request(
+    dynamic raw,
+  );
 
   @protected
   SearchRequest dco_decode_box_autoadd_search_request(dynamic raw);
@@ -153,6 +164,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Role> dco_decode_list_role(dynamic raw);
 
   @protected
+  List<ScanRun> dco_decode_list_scan_run(dynamic raw);
+
+  @protected
+  List<ScanTask> dco_decode_list_scan_task(dynamic raw);
+
+  @protected
   List<Tag> dco_decode_list_tag(dynamic raw);
 
   @protected
@@ -180,10 +197,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
-  bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   LogLevel? dco_decode_opt_box_autoadd_log_level(dynamic raw);
+
+  @protected
+  ScanTaskMode? dco_decode_opt_box_autoadd_scan_task_mode(dynamic raw);
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
@@ -196,6 +216,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Permission dco_decode_permission(dynamic raw);
+
+  @protected
+  PluginConfig dco_decode_plugin_config(dynamic raw);
+
+  @protected
+  PluginHealth dco_decode_plugin_health(dynamic raw);
 
   @protected
   PluginQueryItem dco_decode_plugin_query_item(dynamic raw);
@@ -219,10 +245,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Role dco_decode_role(dynamic raw);
 
   @protected
-  ScannerInfo dco_decode_scanner_info(dynamic raw);
+  ScanRun dco_decode_scan_run(dynamic raw);
 
   @protected
-  ScannerStatus dco_decode_scanner_status(dynamic raw);
+  ScanTask dco_decode_scan_task(dynamic raw);
+
+  @protected
+  ScanTaskAddRequest dco_decode_scan_task_add_request(dynamic raw);
+
+  @protected
+  ScanTaskMode dco_decode_scan_task_mode(dynamic raw);
+
+  @protected
+  ScanTaskQueryRequest dco_decode_scan_task_query_request(dynamic raw);
+
+  @protected
+  ScanTaskScope dco_decode_scan_task_scope(dynamic raw);
+
+  @protected
+  ScannerInfo dco_decode_scanner_info(dynamic raw);
 
   @protected
   SdkError dco_decode_sdk_error(dynamic raw);
@@ -308,10 +349,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   LogLevel sse_decode_box_autoadd_log_level(SseDeserializer deserializer);
+
+  @protected
+  ScanTaskAddRequest sse_decode_box_autoadd_scan_task_add_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanTaskMode sse_decode_box_autoadd_scan_task_mode(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanTaskQueryRequest sse_decode_box_autoadd_scan_task_query_request(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SearchRequest sse_decode_box_autoadd_search_request(
@@ -414,6 +470,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Role> sse_decode_list_role(SseDeserializer deserializer);
 
   @protected
+  List<ScanRun> sse_decode_list_scan_run(SseDeserializer deserializer);
+
+  @protected
+  List<ScanTask> sse_decode_list_scan_task(SseDeserializer deserializer);
+
+  @protected
   List<Tag> sse_decode_list_tag(SseDeserializer deserializer);
 
   @protected
@@ -443,10 +505,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
-  bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   LogLevel? sse_decode_opt_box_autoadd_log_level(SseDeserializer deserializer);
+
+  @protected
+  ScanTaskMode? sse_decode_opt_box_autoadd_scan_task_mode(
+    SseDeserializer deserializer,
+  );
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
@@ -459,6 +526,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Permission sse_decode_permission(SseDeserializer deserializer);
+
+  @protected
+  PluginConfig sse_decode_plugin_config(SseDeserializer deserializer);
+
+  @protected
+  PluginHealth sse_decode_plugin_health(SseDeserializer deserializer);
 
   @protected
   PluginQueryItem sse_decode_plugin_query_item(SseDeserializer deserializer);
@@ -484,10 +557,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Role sse_decode_role(SseDeserializer deserializer);
 
   @protected
-  ScannerInfo sse_decode_scanner_info(SseDeserializer deserializer);
+  ScanRun sse_decode_scan_run(SseDeserializer deserializer);
 
   @protected
-  ScannerStatus sse_decode_scanner_status(SseDeserializer deserializer);
+  ScanTask sse_decode_scan_task(SseDeserializer deserializer);
+
+  @protected
+  ScanTaskAddRequest sse_decode_scan_task_add_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanTaskMode sse_decode_scan_task_mode(SseDeserializer deserializer);
+
+  @protected
+  ScanTaskQueryRequest sse_decode_scan_task_query_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanTaskScope sse_decode_scan_task_scope(SseDeserializer deserializer);
+
+  @protected
+  ScannerInfo sse_decode_scanner_info(SseDeserializer deserializer);
 
   @protected
   SdkError sse_decode_sdk_error(SseDeserializer deserializer);
@@ -580,11 +672,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_log_level(
     LogLevel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_task_add_request(
+    ScanTaskAddRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_task_mode(
+    ScanTaskMode self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_task_query_request(
+    ScanTaskQueryRequest self,
     SseSerializer serializer,
   );
 
@@ -715,6 +828,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_role(List<Role> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_scan_run(List<ScanRun> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_scan_task(List<ScanTask> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_tag(List<Tag> self, SseSerializer serializer);
 
   @protected
@@ -745,11 +864,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_log_level(
     LogLevel? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_task_mode(
+    ScanTaskMode? self,
     SseSerializer serializer,
   );
 
@@ -764,6 +892,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_permission(Permission self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plugin_config(PluginConfig self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plugin_health(PluginHealth self, SseSerializer serializer);
 
   @protected
   void sse_encode_plugin_query_item(
@@ -793,10 +927,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_role(Role self, SseSerializer serializer);
 
   @protected
-  void sse_encode_scanner_info(ScannerInfo self, SseSerializer serializer);
+  void sse_encode_scan_run(ScanRun self, SseSerializer serializer);
 
   @protected
-  void sse_encode_scanner_status(ScannerStatus self, SseSerializer serializer);
+  void sse_encode_scan_task(ScanTask self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_task_add_request(
+    ScanTaskAddRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_task_mode(ScanTaskMode self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_task_query_request(
+    ScanTaskQueryRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scan_task_scope(ScanTaskScope self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scanner_info(ScannerInfo self, SseSerializer serializer);
 
   @protected
   void sse_encode_sdk_error(SdkError self, SseSerializer serializer);

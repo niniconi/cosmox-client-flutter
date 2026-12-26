@@ -73,9 +73,13 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
 
   Future<void> logoutUser({required BigInt uid});
 
-  Future<MetadataNode> metadataGet({required BigInt mid});
+  Future<MetadataNode> metadataGet({required BigInt rid});
 
-  Future<MetadataNode> metadataQuery({BigInt? rootNode, required BigInt depth});
+  Future<MetadataNode> metadataQuery({
+    BigInt? rootNode,
+    required BigInt depth,
+    BigInt? lid,
+  });
 
   /// New the cosmox sdk client (sync — no network call).
   factory CosmoxSdk({required String address}) =>
@@ -88,9 +92,19 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
     required bool showHide,
   });
 
+  Future<void> pluginCommand({
+    required String name,
+    required String command,
+    required List<String> args,
+  });
+
   Future<void> pluginDisable({required String name});
 
   Future<void> pluginEnable({required String name});
+
+  Future<PluginConfig> pluginGetConfig({required String name});
+
+  Future<PluginHealth> pluginHealth({required String name});
 
   Future<String> pluginInfo();
 
@@ -100,6 +114,13 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
     String? name,
     String? status,
     String? pluginType,
+  });
+
+  Future<void> pluginReload({required String name});
+
+  Future<void> pluginSetConfig({
+    required String name,
+    required String settings,
   });
 
   Future<void> pluginUninstall({required String name});
@@ -124,15 +145,17 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
 
   Future<List<Resource>> resourceQuery({required BigInt lid});
 
-  Future<void> scannerAddTask({BigInt? lid, bool? fullScan});
-
   Future<ScannerInfo> scannerInfo();
 
-  Future<String> scannerScan({required BigInt lid});
+  Future<ScanTask> scannerTaskAdd({required ScanTaskAddRequest params});
 
-  Future<String> scannerScanAll();
+  Future<ScanTask> scannerTaskCancel({required BigInt id});
 
-  Future<ScannerStatus> scannerStatus();
+  Future<ScanTask> scannerTaskGet({required BigInt id});
+
+  Future<List<ScanTask>> scannerTaskQuery({
+    required ScanTaskQueryRequest params,
+  });
 
   Future<String> search({required SearchRequest request});
 
@@ -505,6 +528,50 @@ class Permission {
           description == other.description;
 }
 
+class PluginConfig {
+  final String id;
+  final String name;
+  final String settings;
+
+  const PluginConfig({
+    required this.id,
+    required this.name,
+    required this.settings,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ settings.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PluginConfig &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          settings == other.settings;
+}
+
+class PluginHealth {
+  final String status;
+  final String? message;
+  final String? metrics;
+
+  const PluginHealth({required this.status, this.message, this.metrics});
+
+  @override
+  int get hashCode => status.hashCode ^ message.hashCode ^ metrics.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PluginHealth &&
+          runtimeType == other.runtimeType &&
+          status == other.status &&
+          message == other.message &&
+          metrics == other.metrics;
+}
+
 class PluginQueryItem {
   final String name;
   final String version;
@@ -637,6 +704,256 @@ class Role {
           description == other.description;
 }
 
+class ScanRun {
+  final BigInt id;
+  final BigInt taskId;
+  final BigInt lid;
+  final String status;
+  final String stage;
+  final BigInt discoveredCount;
+  final BigInt addedCount;
+  final BigInt updatedCount;
+  final BigInt unchangedCount;
+  final BigInt removedCount;
+  final BigInt scrapedCount;
+  final String? startedAt;
+  final String? finishedAt;
+  final String? lastError;
+
+  const ScanRun({
+    required this.id,
+    required this.taskId,
+    required this.lid,
+    required this.status,
+    required this.stage,
+    required this.discoveredCount,
+    required this.addedCount,
+    required this.updatedCount,
+    required this.unchangedCount,
+    required this.removedCount,
+    required this.scrapedCount,
+    this.startedAt,
+    this.finishedAt,
+    this.lastError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      taskId.hashCode ^
+      lid.hashCode ^
+      status.hashCode ^
+      stage.hashCode ^
+      discoveredCount.hashCode ^
+      addedCount.hashCode ^
+      updatedCount.hashCode ^
+      unchangedCount.hashCode ^
+      removedCount.hashCode ^
+      scrapedCount.hashCode ^
+      startedAt.hashCode ^
+      finishedAt.hashCode ^
+      lastError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanRun &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          taskId == other.taskId &&
+          lid == other.lid &&
+          status == other.status &&
+          stage == other.stage &&
+          discoveredCount == other.discoveredCount &&
+          addedCount == other.addedCount &&
+          updatedCount == other.updatedCount &&
+          unchangedCount == other.unchangedCount &&
+          removedCount == other.removedCount &&
+          scrapedCount == other.scrapedCount &&
+          startedAt == other.startedAt &&
+          finishedAt == other.finishedAt &&
+          lastError == other.lastError;
+}
+
+class ScanTask {
+  final BigInt id;
+  final ScanTaskMode mode;
+  final ScanTaskScope scope;
+  final bool force;
+  final PlatformInt64? ttlSecs;
+  final String status;
+  final String stage;
+  final BigInt? currentLid;
+  final BigInt discoveredCount;
+  final BigInt addedCount;
+  final BigInt updatedCount;
+  final BigInt unchangedCount;
+  final BigInt removedCount;
+  final BigInt scrapedCount;
+  final bool cancelRequested;
+  final String? startedAt;
+  final String? finishedAt;
+  final String? lastError;
+  final List<ScanRun> runs;
+
+  const ScanTask({
+    required this.id,
+    required this.mode,
+    required this.scope,
+    required this.force,
+    this.ttlSecs,
+    required this.status,
+    required this.stage,
+    this.currentLid,
+    required this.discoveredCount,
+    required this.addedCount,
+    required this.updatedCount,
+    required this.unchangedCount,
+    required this.removedCount,
+    required this.scrapedCount,
+    required this.cancelRequested,
+    this.startedAt,
+    this.finishedAt,
+    this.lastError,
+    required this.runs,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      mode.hashCode ^
+      scope.hashCode ^
+      force.hashCode ^
+      ttlSecs.hashCode ^
+      status.hashCode ^
+      stage.hashCode ^
+      currentLid.hashCode ^
+      discoveredCount.hashCode ^
+      addedCount.hashCode ^
+      updatedCount.hashCode ^
+      unchangedCount.hashCode ^
+      removedCount.hashCode ^
+      scrapedCount.hashCode ^
+      cancelRequested.hashCode ^
+      startedAt.hashCode ^
+      finishedAt.hashCode ^
+      lastError.hashCode ^
+      runs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTask &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          mode == other.mode &&
+          scope == other.scope &&
+          force == other.force &&
+          ttlSecs == other.ttlSecs &&
+          status == other.status &&
+          stage == other.stage &&
+          currentLid == other.currentLid &&
+          discoveredCount == other.discoveredCount &&
+          addedCount == other.addedCount &&
+          updatedCount == other.updatedCount &&
+          unchangedCount == other.unchangedCount &&
+          removedCount == other.removedCount &&
+          scrapedCount == other.scrapedCount &&
+          cancelRequested == other.cancelRequested &&
+          startedAt == other.startedAt &&
+          finishedAt == other.finishedAt &&
+          lastError == other.lastError &&
+          runs == other.runs;
+}
+
+class ScanTaskAddRequest {
+  final ScanTaskMode mode;
+  final ScanTaskScope scope;
+  final bool force;
+  final PlatformInt64? ttlSecs;
+
+  const ScanTaskAddRequest({
+    required this.mode,
+    required this.scope,
+    required this.force,
+    this.ttlSecs,
+  });
+
+  @override
+  int get hashCode =>
+      mode.hashCode ^ scope.hashCode ^ force.hashCode ^ ttlSecs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTaskAddRequest &&
+          runtimeType == other.runtimeType &&
+          mode == other.mode &&
+          scope == other.scope &&
+          force == other.force &&
+          ttlSecs == other.ttlSecs;
+}
+
+enum ScanTaskMode { scan, refresh }
+
+class ScanTaskQueryRequest {
+  final BigInt? lid;
+  final String? status;
+  final ScanTaskMode? mode;
+  final String? scope;
+  final String? sort;
+  final BigInt? page;
+  final BigInt? pageSize;
+
+  const ScanTaskQueryRequest({
+    this.lid,
+    this.status,
+    this.mode,
+    this.scope,
+    this.sort,
+    this.page,
+    this.pageSize,
+  });
+
+  @override
+  int get hashCode =>
+      lid.hashCode ^
+      status.hashCode ^
+      mode.hashCode ^
+      scope.hashCode ^
+      sort.hashCode ^
+      page.hashCode ^
+      pageSize.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTaskQueryRequest &&
+          runtimeType == other.runtimeType &&
+          lid == other.lid &&
+          status == other.status &&
+          mode == other.mode &&
+          scope == other.scope &&
+          sort == other.sort &&
+          page == other.page &&
+          pageSize == other.pageSize;
+}
+
+@freezed
+sealed class ScanTaskScope with _$ScanTaskScope {
+  const ScanTaskScope._();
+
+  const factory ScanTaskScope.all() = ScanTaskScope_All;
+  const factory ScanTaskScope.library_({required BigInt lid}) =
+      ScanTaskScope_Library;
+  const factory ScanTaskScope.libraries({required Uint64List lids}) =
+      ScanTaskScope_Libraries;
+  const factory ScanTaskScope.items({
+    required BigInt lid,
+    required Uint64List rids,
+  }) = ScanTaskScope_Items;
+}
+
 class ScannerInfo {
   final bool available;
   final String? version;
@@ -653,24 +970,6 @@ class ScannerInfo {
           runtimeType == other.runtimeType &&
           available == other.available &&
           version == other.version;
-}
-
-class ScannerStatus {
-  final bool scanning;
-  final BigInt? currentLid;
-
-  const ScannerStatus({required this.scanning, this.currentLid});
-
-  @override
-  int get hashCode => scanning.hashCode ^ currentLid.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScannerStatus &&
-          runtimeType == other.runtimeType &&
-          scanning == other.scanning &&
-          currentLid == other.currentLid;
 }
 
 @freezed
