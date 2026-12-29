@@ -2,10 +2,10 @@ pub use cosmox_sdk::types::{
     DeviceQueryRequest, DeviceSession, InitStatus, LibrariesRelatedTags, Library, LibraryPath,
     LibraryQueryRequest, LibraryType, LogFileInfo, LogLevel, Metadata, MetadataType, Permission,
     PluginConfig, PluginHealth, PluginQueryItem, PushResponse, Resource, ResourceQueryRequest,
-    Role, ScanRun, ScanTask, ScanTaskAddRequest, ScanTaskMode, ScanTaskQueryRequest, ScanTaskScope,
-    ScannerInfo, SearchRequest, SystemInfo, SystemLogRequest, SystemLogResponse, Tag,
-    TagCatalogEntry, TagGroup, TagQueryRequest, User, UserLogin, UserLoginIdent, UserQueryRequest,
-    UserResp,
+    ResourcesRelatedTags, Role, ScanRun, ScanTask, ScanTaskAddRequest, ScanTaskMode,
+    ScanTaskQueryRequest, ScanTaskScope, ScannerInfo, SearchRequest, SystemInfo, SystemLogRequest,
+    SystemLogResponse, Tag, TagCatalogEntry, TagGroup, TagQueryRequest, User, UserLogin,
+    UserLoginIdent, UserQueryRequest, UserResp,
 };
 use cosmox_sdk::{Api, HttpApi, create_client};
 use reqwest::Url;
@@ -40,7 +40,7 @@ pub struct _Library {
     pub lid: u64,
     pub name: Option<String>,
     pub description: Option<String>,
-    pub r#type: Option<u64>,
+    pub r#type: u64,
     pub create_by_uid: u64,
     pub create_datetime: chrono::NaiveDateTime,
     pub last_update_datetime: chrono::NaiveDateTime,
@@ -75,8 +75,15 @@ pub struct _Resource {
     pub lid: Option<u64>,
     pub create_datetime: chrono::NaiveDateTime,
     pub last_update_datetime: chrono::NaiveDateTime,
-    pub metadata_index: Option<u64>,
+    pub level: u64,
     pub cover: Option<u64>,
+}
+
+#[flutter_rust_bridge::frb(mirror(ResourcesRelatedTags))]
+pub struct _ResourcesRelatedTags {
+    pub rrtid: u64,
+    pub rid: u64,
+    pub tid: u64,
 }
 
 #[flutter_rust_bridge::frb(mirror(Tag))]
@@ -197,7 +204,7 @@ pub struct _ScanTaskQueryRequest {
     pub scope: Option<String>,
     pub sort: Option<String>,
     pub page: Option<u64>,
-    pub page_size: Option<u64>,
+    pub page_size: u64,
 }
 
 #[flutter_rust_bridge::frb(mirror(ScanRun))]
@@ -213,8 +220,8 @@ pub struct _ScanRun {
     pub unchanged_count: u64,
     pub removed_count: u64,
     pub scraped_count: u64,
-    pub started_at: Option<String>,
-    pub finished_at: Option<String>,
+    pub started_at: Option<chrono::NaiveDateTime>,
+    pub finished_at: Option<chrono::NaiveDateTime>,
     pub last_error: Option<String>,
 }
 
@@ -235,8 +242,8 @@ pub struct _ScanTask {
     pub removed_count: u64,
     pub scraped_count: u64,
     pub cancel_requested: bool,
-    pub started_at: Option<String>,
-    pub finished_at: Option<String>,
+    pub started_at: Option<chrono::NaiveDateTime>,
+    pub finished_at: Option<chrono::NaiveDateTime>,
     pub last_error: Option<String>,
     pub runs: Vec<ScanRun>,
 }
@@ -246,6 +253,7 @@ pub struct _Role {
     pub rid: u64,
     pub name: String,
     pub description: Option<String>,
+    pub builtin: i8,
 }
 
 #[flutter_rust_bridge::frb(mirror(Permission))]
@@ -253,6 +261,7 @@ pub struct _Permission {
     pub pid: u64,
     pub name: String,
     pub description: Option<String>,
+    pub builtin: i8,
 }
 
 #[flutter_rust_bridge::frb(mirror(SearchRequest))]
@@ -260,10 +269,10 @@ pub struct _SearchRequest {
     pub keyword: String,
     pub tags: Option<Vec<String>>,
     pub lid: Option<u64>,
-    pub before_create_datetime: Option<String>,
-    pub after_create_datetime: Option<String>,
-    pub before_last_update_datetime: Option<String>,
-    pub after_last_update_datetime: Option<String>,
+    pub before_create_datetime: Option<chrono::NaiveDateTime>,
+    pub after_create_datetime: Option<chrono::NaiveDateTime>,
+    pub before_last_update_datetime: Option<chrono::NaiveDateTime>,
+    pub after_last_update_datetime: Option<chrono::NaiveDateTime>,
     pub sort: Option<String>,
     pub page: Option<u64>,
     pub page_size: u64,
@@ -767,18 +776,12 @@ impl CosmoxSdk {
         self.api.resource_delete(rid).await
     }
 
-    pub async fn resourceAddTag(&self, rid: u64, tagIds: Vec<u64>) -> Result<String, SdkError> {
-        self.api
-            .resource_add_tag(rid, tagIds)
-            .await
-            .map(|v| v.to_string())
-    }
-
-    pub async fn resourceGetMetadata(&self, rid: u64) -> Result<String, SdkError> {
-        self.api
-            .resource_get_metadata(rid)
-            .await
-            .map(|v| v.to_string())
+    pub async fn resourceAddTag(
+        &self,
+        rid: u64,
+        tagIds: Vec<u64>,
+    ) -> Result<Vec<ResourcesRelatedTags>, SdkError> {
+        self.api.resource_add_tag(rid, tagIds).await
     }
 
     // -----------------------------------------------------------------------
@@ -853,8 +856,8 @@ impl CosmoxSdk {
     // Search
     // -----------------------------------------------------------------------
 
-    pub async fn search(&self, request: SearchRequest) -> Result<String, SdkError> {
-        self.api.search(request).await.map(|v| v.to_string())
+    pub async fn search(&self, request: SearchRequest) -> Result<Vec<Resource>, SdkError> {
+        self.api.search(request).await
     }
 
     // -----------------------------------------------------------------------
@@ -904,7 +907,7 @@ impl CosmoxSdk {
             .await
     }
 
-    pub async fn pluginInstall(&self, url: Option<String>) -> Result<String, SdkError> {
+    pub async fn pluginInstall(&self, url: Option<String>) -> Result<(), SdkError> {
         self.api
             .plugin_install(cosmox_sdk::types::InstallPlugin::Url(
                 Url::parse(&url.ok_or(SdkError::Internal("Expect a url".to_string()))?)

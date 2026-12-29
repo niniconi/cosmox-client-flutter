@@ -35,6 +35,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
       description: "",
       createDatetime: DateTime.now(),
       lastUpdateDatetime: DateTime.now(),
+      level: BigInt.zero,
     ),
     metadata: _emptyMetadata(),
   );

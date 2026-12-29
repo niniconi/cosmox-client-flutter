@@ -66,7 +66,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1630670969;
+  int get rustContentHash => 1300359056;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -238,7 +238,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String> crateApiCosmoxCosmoxSdkPluginInfo({required CosmoxSdk that});
 
-  Future<String> crateApiCosmoxCosmoxSdkPluginInstall({
+  Future<void> crateApiCosmoxCosmoxSdkPluginInstall({
     required CosmoxSdk that,
     String? url,
   });
@@ -274,7 +274,7 @@ abstract class RustLibApi extends BaseApi {
     required BigInt level,
   });
 
-  Future<String> crateApiCosmoxCosmoxSdkResourceAddTag({
+  Future<List<ResourcesRelatedTags>> crateApiCosmoxCosmoxSdkResourceAddTag({
     required CosmoxSdk that,
     required BigInt rid,
     required Uint64List tagIds,
@@ -286,11 +286,6 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<Resource> crateApiCosmoxCosmoxSdkResourceGet({
-    required CosmoxSdk that,
-    required BigInt rid,
-  });
-
-  Future<String> crateApiCosmoxCosmoxSdkResourceGetMetadata({
     required CosmoxSdk that,
     required BigInt rid,
   });
@@ -324,7 +319,7 @@ abstract class RustLibApi extends BaseApi {
     required ScanTaskQueryRequest params,
   });
 
-  Future<String> crateApiCosmoxCosmoxSdkSearch({
+  Future<List<Resource>> crateApiCosmoxCosmoxSdkSearch({
     required CosmoxSdk that,
     required SearchRequest request,
   });
@@ -1701,7 +1696,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiCosmoxCosmoxSdkPluginInstall({
+  Future<void> crateApiCosmoxCosmoxSdkPluginInstall({
     required CosmoxSdk that,
     String? url,
   }) {
@@ -1722,7 +1717,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
+          decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_sdk_error,
         ),
         constMeta: kCrateApiCosmoxCosmoxSdkPluginInstallConstMeta,
@@ -1941,7 +1936,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiCosmoxCosmoxSdkResourceAddTag({
+  Future<List<ResourcesRelatedTags>> crateApiCosmoxCosmoxSdkResourceAddTag({
     required CosmoxSdk that,
     required BigInt rid,
     required Uint64List tagIds,
@@ -1964,7 +1959,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
+          decodeSuccessData: sse_decode_list_resources_related_tags,
           decodeErrorData: sse_decode_sdk_error,
         ),
         constMeta: kCrateApiCosmoxCosmoxSdkResourceAddTagConstMeta,
@@ -2057,44 +2052,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiCosmoxCosmoxSdkResourceGetMetadata({
-    required CosmoxSdk that,
-    required BigInt rid,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCosmoxSdk(
-            that,
-            serializer,
-          );
-          sse_encode_u_64(rid, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 43,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_sdk_error,
-        ),
-        constMeta: kCrateApiCosmoxCosmoxSdkResourceGetMetadataConstMeta,
-        argValues: [that, rid],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCosmoxCosmoxSdkResourceGetMetadataConstMeta =>
-      const TaskConstMeta(
-        debugName: "CosmoxSdk_resourceGetMetadata",
-        argNames: ["that", "rid"],
-      );
-
-  @override
   Future<List<Resource>> crateApiCosmoxCosmoxSdkResourceQuery({
     required CosmoxSdk that,
     required BigInt lid,
@@ -2111,7 +2068,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2147,7 +2104,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2185,7 +2142,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2223,7 +2180,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2261,7 +2218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2299,7 +2256,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2321,7 +2278,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiCosmoxCosmoxSdkSearch({
+  Future<List<Resource>> crateApiCosmoxCosmoxSdkSearch({
     required CosmoxSdk that,
     required SearchRequest request,
   }) {
@@ -2337,12 +2294,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 49,
             port: port_,
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
+          decodeSuccessData: sse_decode_list_resource,
           decodeErrorData: sse_decode_sdk_error,
         ),
         constMeta: kCrateApiCosmoxCosmoxSdkSearchConstMeta,
@@ -2372,7 +2329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(token, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -2405,7 +2362,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(path, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -2437,7 +2394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2473,7 +2430,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2509,7 +2466,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2547,7 +2504,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 55,
             port: port_,
           );
         },
@@ -2583,7 +2540,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 56,
             port: port_,
           );
         },
@@ -2617,7 +2574,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 57,
             port: port_,
           );
         },
@@ -2653,7 +2610,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 58,
             port: port_,
           );
         },
@@ -2693,7 +2650,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2729,7 +2686,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2767,7 +2724,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2805,7 +2762,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2843,7 +2800,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2881,7 +2838,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2917,7 +2874,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 65,
             port: port_,
           );
         },
@@ -2951,7 +2908,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2986,7 +2943,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 67,
             port: port_,
           );
         },
@@ -3024,7 +2981,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 68,
             port: port_,
           );
         },
@@ -3060,7 +3017,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 69,
             port: port_,
           );
         },
@@ -3101,7 +3058,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 70,
             port: port_,
           );
         },
@@ -3143,7 +3100,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 71,
             port: port_,
           );
         },
@@ -3189,7 +3146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 72,
             port: port_,
           );
         },
@@ -3236,7 +3193,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 73,
             port: port_,
           );
         },
@@ -3270,7 +3227,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 74,
             port: port_,
           );
         },
@@ -3307,7 +3264,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 75,
             port: port_,
           );
         },
@@ -3337,7 +3294,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 76,
             port: port_,
           );
         },
@@ -3428,6 +3385,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DateTime dco_decode_box_autoadd_Chrono_NaiveDateTime(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_Chrono_NaiveDateTime(raw);
+  }
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_i_64(raw);
@@ -3511,6 +3474,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_i_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   InitStatus dco_decode_init_status(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -3542,7 +3511,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       lid: dco_decode_u_64(arr[0]),
       name: dco_decode_opt_String(arr[1]),
       description: dco_decode_opt_String(arr[2]),
-      type: dco_decode_opt_box_autoadd_u_64(arr[3]),
+      type: dco_decode_u_64(arr[3]),
       createByUid: dco_decode_u_64(arr[4]),
       createDatetime: dco_decode_Chrono_NaiveDateTime(arr[5]),
       lastUpdateDatetime: dco_decode_Chrono_NaiveDateTime(arr[6]),
@@ -3670,6 +3639,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ResourcesRelatedTags> dco_decode_list_resources_related_tags(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_resources_related_tags)
+        .toList();
+  }
+
+  @protected
   List<Role> dco_decode_list_role(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_role).toList();
@@ -3770,6 +3749,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DateTime? dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_Chrono_NaiveDateTime(raw);
+  }
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
@@ -3809,12 +3796,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Permission dco_decode_permission(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return Permission(
       pid: dco_decode_u_64(arr[0]),
       name: dco_decode_String(arr[1]),
       description: dco_decode_opt_String(arr[2]),
+      builtin: dco_decode_i_8(arr[3]),
     );
   }
 
@@ -3914,8 +3902,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       lid: dco_decode_opt_box_autoadd_u_64(arr[3]),
       createDatetime: dco_decode_Chrono_NaiveDateTime(arr[4]),
       lastUpdateDatetime: dco_decode_Chrono_NaiveDateTime(arr[5]),
-      metadataIndex: dco_decode_opt_box_autoadd_u_64(arr[6]),
+      level: dco_decode_u_64(arr[6]),
       cover: dco_decode_opt_box_autoadd_u_64(arr[7]),
+    );
+  }
+
+  @protected
+  ResourcesRelatedTags dco_decode_resources_related_tags(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ResourcesRelatedTags(
+      rrtid: dco_decode_u_64(arr[0]),
+      rid: dco_decode_u_64(arr[1]),
+      tid: dco_decode_u_64(arr[2]),
     );
   }
 
@@ -3923,12 +3924,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Role dco_decode_role(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return Role(
       rid: dco_decode_u_64(arr[0]),
       name: dco_decode_String(arr[1]),
       description: dco_decode_opt_String(arr[2]),
+      builtin: dco_decode_i_8(arr[3]),
     );
   }
 
@@ -3950,8 +3952,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       unchangedCount: dco_decode_u_64(arr[8]),
       removedCount: dco_decode_u_64(arr[9]),
       scrapedCount: dco_decode_u_64(arr[10]),
-      startedAt: dco_decode_opt_String(arr[11]),
-      finishedAt: dco_decode_opt_String(arr[12]),
+      startedAt: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(arr[11]),
+      finishedAt: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(arr[12]),
       lastError: dco_decode_opt_String(arr[13]),
     );
   }
@@ -3978,8 +3980,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       removedCount: dco_decode_u_64(arr[12]),
       scrapedCount: dco_decode_u_64(arr[13]),
       cancelRequested: dco_decode_bool(arr[14]),
-      startedAt: dco_decode_opt_String(arr[15]),
-      finishedAt: dco_decode_opt_String(arr[16]),
+      startedAt: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(arr[15]),
+      finishedAt: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(arr[16]),
       lastError: dco_decode_opt_String(arr[17]),
       runs: dco_decode_list_scan_run(arr[18]),
     );
@@ -4018,7 +4020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       scope: dco_decode_opt_String(arr[3]),
       sort: dco_decode_opt_String(arr[4]),
       page: dco_decode_opt_box_autoadd_u_64(arr[5]),
-      pageSize: dco_decode_opt_box_autoadd_u_64(arr[6]),
+      pageSize: dco_decode_u_64(arr[6]),
     );
   }
 
@@ -4088,10 +4090,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       keyword: dco_decode_String(arr[0]),
       tags: dco_decode_opt_list_String(arr[1]),
       lid: dco_decode_opt_box_autoadd_u_64(arr[2]),
-      beforeCreateDatetime: dco_decode_opt_String(arr[3]),
-      afterCreateDatetime: dco_decode_opt_String(arr[4]),
-      beforeLastUpdateDatetime: dco_decode_opt_String(arr[5]),
-      afterLastUpdateDatetime: dco_decode_opt_String(arr[6]),
+      beforeCreateDatetime: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+        arr[3],
+      ),
+      afterCreateDatetime: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+        arr[4],
+      ),
+      beforeLastUpdateDatetime: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+        arr[5],
+      ),
+      afterLastUpdateDatetime: dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+        arr[6],
+      ),
       sort: dco_decode_opt_String(arr[7]),
       page: dco_decode_opt_box_autoadd_u_64(arr[8]),
       pageSize: dco_decode_u_64(arr[9]),
@@ -4317,6 +4327,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DateTime sse_decode_box_autoadd_Chrono_NaiveDateTime(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_Chrono_NaiveDateTime(deserializer));
+  }
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_i_64(deserializer));
@@ -4410,6 +4428,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_i_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt8();
+  }
+
+  @protected
   InitStatus sse_decode_init_status(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_initialized = sse_decode_bool(deserializer);
@@ -4433,7 +4457,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_lid = sse_decode_u_64(deserializer);
     var var_name = sse_decode_opt_String(deserializer);
     var var_description = sse_decode_opt_String(deserializer);
-    var var_type = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_type = sse_decode_u_64(deserializer);
     var var_createByUid = sse_decode_u_64(deserializer);
     var var_createDatetime = sse_decode_Chrono_NaiveDateTime(deserializer);
     var var_lastUpdateDatetime = sse_decode_Chrono_NaiveDateTime(deserializer);
@@ -4644,6 +4668,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ResourcesRelatedTags> sse_decode_list_resources_related_tags(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ResourcesRelatedTags>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_resources_related_tags(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<Role> sse_decode_list_role(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -4805,6 +4843,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DateTime? sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_Chrono_NaiveDateTime(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -4878,10 +4929,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_pid = sse_decode_u_64(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_description = sse_decode_opt_String(deserializer);
+    var var_builtin = sse_decode_i_8(deserializer);
     return Permission(
       pid: var_pid,
       name: var_name,
       description: var_description,
+      builtin: var_builtin,
     );
   }
 
@@ -4969,7 +5022,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_lid = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_createDatetime = sse_decode_Chrono_NaiveDateTime(deserializer);
     var var_lastUpdateDatetime = sse_decode_Chrono_NaiveDateTime(deserializer);
-    var var_metadataIndex = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_level = sse_decode_u_64(deserializer);
     var var_cover = sse_decode_opt_box_autoadd_u_64(deserializer);
     return Resource(
       rid: var_rid,
@@ -4978,9 +5031,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       lid: var_lid,
       createDatetime: var_createDatetime,
       lastUpdateDatetime: var_lastUpdateDatetime,
-      metadataIndex: var_metadataIndex,
+      level: var_level,
       cover: var_cover,
     );
+  }
+
+  @protected
+  ResourcesRelatedTags sse_decode_resources_related_tags(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_rrtid = sse_decode_u_64(deserializer);
+    var var_rid = sse_decode_u_64(deserializer);
+    var var_tid = sse_decode_u_64(deserializer);
+    return ResourcesRelatedTags(rrtid: var_rrtid, rid: var_rid, tid: var_tid);
   }
 
   @protected
@@ -4989,7 +5053,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_rid = sse_decode_u_64(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_description = sse_decode_opt_String(deserializer);
-    return Role(rid: var_rid, name: var_name, description: var_description);
+    var var_builtin = sse_decode_i_8(deserializer);
+    return Role(
+      rid: var_rid,
+      name: var_name,
+      description: var_description,
+      builtin: var_builtin,
+    );
   }
 
   @protected
@@ -5006,8 +5076,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_unchangedCount = sse_decode_u_64(deserializer);
     var var_removedCount = sse_decode_u_64(deserializer);
     var var_scrapedCount = sse_decode_u_64(deserializer);
-    var var_startedAt = sse_decode_opt_String(deserializer);
-    var var_finishedAt = sse_decode_opt_String(deserializer);
+    var var_startedAt = sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+      deserializer,
+    );
+    var var_finishedAt = sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+      deserializer,
+    );
     var var_lastError = sse_decode_opt_String(deserializer);
     return ScanRun(
       id: var_id,
@@ -5045,8 +5119,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_removedCount = sse_decode_u_64(deserializer);
     var var_scrapedCount = sse_decode_u_64(deserializer);
     var var_cancelRequested = sse_decode_bool(deserializer);
-    var var_startedAt = sse_decode_opt_String(deserializer);
-    var var_finishedAt = sse_decode_opt_String(deserializer);
+    var var_startedAt = sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+      deserializer,
+    );
+    var var_finishedAt = sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+      deserializer,
+    );
     var var_lastError = sse_decode_opt_String(deserializer);
     var var_runs = sse_decode_list_scan_run(deserializer);
     return ScanTask(
@@ -5107,7 +5185,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_scope = sse_decode_opt_String(deserializer);
     var var_sort = sse_decode_opt_String(deserializer);
     var var_page = sse_decode_opt_box_autoadd_u_64(deserializer);
-    var var_pageSize = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_pageSize = sse_decode_u_64(deserializer);
     return ScanTaskQueryRequest(
       lid: var_lid,
       status: var_status,
@@ -5182,10 +5260,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_keyword = sse_decode_String(deserializer);
     var var_tags = sse_decode_opt_list_String(deserializer);
     var var_lid = sse_decode_opt_box_autoadd_u_64(deserializer);
-    var var_beforeCreateDatetime = sse_decode_opt_String(deserializer);
-    var var_afterCreateDatetime = sse_decode_opt_String(deserializer);
-    var var_beforeLastUpdateDatetime = sse_decode_opt_String(deserializer);
-    var var_afterLastUpdateDatetime = sse_decode_opt_String(deserializer);
+    var var_beforeCreateDatetime =
+        sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(deserializer);
+    var var_afterCreateDatetime =
+        sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(deserializer);
+    var var_beforeLastUpdateDatetime =
+        sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(deserializer);
+    var var_afterLastUpdateDatetime =
+        sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(deserializer);
     var var_sort = sse_decode_opt_String(deserializer);
     var var_page = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_pageSize = sse_decode_u_64(deserializer);
@@ -5430,6 +5512,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_Chrono_NaiveDateTime(
+    DateTime self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_Chrono_NaiveDateTime(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
@@ -5527,6 +5618,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_i_8(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt8(self);
+  }
+
+  @protected
   void sse_encode_init_status(InitStatus self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.initialized, serializer);
@@ -5549,7 +5646,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.lid, serializer);
     sse_encode_opt_String(self.name, serializer);
     sse_encode_opt_String(self.description, serializer);
-    sse_encode_opt_box_autoadd_u_64(self.type, serializer);
+    sse_encode_u_64(self.type, serializer);
     sse_encode_u_64(self.createByUid, serializer);
     sse_encode_Chrono_NaiveDateTime(self.createDatetime, serializer);
     sse_encode_Chrono_NaiveDateTime(self.lastUpdateDatetime, serializer);
@@ -5739,6 +5836,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_resources_related_tags(
+    List<ResourcesRelatedTags> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_resources_related_tags(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_role(List<Role> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -5863,6 +5972,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+    DateTime? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_Chrono_NaiveDateTime(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
     SseSerializer serializer,
@@ -5943,6 +6065,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.pid, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_opt_String(self.description, serializer);
+    sse_encode_i_8(self.builtin, serializer);
   }
 
   @protected
@@ -6014,8 +6137,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_u_64(self.lid, serializer);
     sse_encode_Chrono_NaiveDateTime(self.createDatetime, serializer);
     sse_encode_Chrono_NaiveDateTime(self.lastUpdateDatetime, serializer);
-    sse_encode_opt_box_autoadd_u_64(self.metadataIndex, serializer);
+    sse_encode_u_64(self.level, serializer);
     sse_encode_opt_box_autoadd_u_64(self.cover, serializer);
+  }
+
+  @protected
+  void sse_encode_resources_related_tags(
+    ResourcesRelatedTags self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self.rrtid, serializer);
+    sse_encode_u_64(self.rid, serializer);
+    sse_encode_u_64(self.tid, serializer);
   }
 
   @protected
@@ -6024,6 +6158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.rid, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_opt_String(self.description, serializer);
+    sse_encode_i_8(self.builtin, serializer);
   }
 
   @protected
@@ -6040,8 +6175,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.unchangedCount, serializer);
     sse_encode_u_64(self.removedCount, serializer);
     sse_encode_u_64(self.scrapedCount, serializer);
-    sse_encode_opt_String(self.startedAt, serializer);
-    sse_encode_opt_String(self.finishedAt, serializer);
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(self.startedAt, serializer);
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.finishedAt,
+      serializer,
+    );
     sse_encode_opt_String(self.lastError, serializer);
   }
 
@@ -6063,8 +6201,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.removedCount, serializer);
     sse_encode_u_64(self.scrapedCount, serializer);
     sse_encode_bool(self.cancelRequested, serializer);
-    sse_encode_opt_String(self.startedAt, serializer);
-    sse_encode_opt_String(self.finishedAt, serializer);
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(self.startedAt, serializer);
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.finishedAt,
+      serializer,
+    );
     sse_encode_opt_String(self.lastError, serializer);
     sse_encode_list_scan_run(self.runs, serializer);
   }
@@ -6099,7 +6240,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.scope, serializer);
     sse_encode_opt_String(self.sort, serializer);
     sse_encode_opt_box_autoadd_u_64(self.page, serializer);
-    sse_encode_opt_box_autoadd_u_64(self.pageSize, serializer);
+    sse_encode_u_64(self.pageSize, serializer);
   }
 
   @protected
@@ -6159,10 +6300,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.keyword, serializer);
     sse_encode_opt_list_String(self.tags, serializer);
     sse_encode_opt_box_autoadd_u_64(self.lid, serializer);
-    sse_encode_opt_String(self.beforeCreateDatetime, serializer);
-    sse_encode_opt_String(self.afterCreateDatetime, serializer);
-    sse_encode_opt_String(self.beforeLastUpdateDatetime, serializer);
-    sse_encode_opt_String(self.afterLastUpdateDatetime, serializer);
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.beforeCreateDatetime,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.afterCreateDatetime,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.beforeLastUpdateDatetime,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+      self.afterLastUpdateDatetime,
+      serializer,
+    );
     sse_encode_opt_String(self.sort, serializer);
     sse_encode_opt_box_autoadd_u_64(self.page, serializer);
     sse_encode_u_64(self.pageSize, serializer);
@@ -6469,7 +6622,7 @@ class CosmoxSdkImpl extends RustOpaque implements CosmoxSdk {
   Future<String> pluginInfo() =>
       RustLib.instance.api.crateApiCosmoxCosmoxSdkPluginInfo(that: this);
 
-  Future<String> pluginInstall({String? url}) => RustLib.instance.api
+  Future<void> pluginInstall({String? url}) => RustLib.instance.api
       .crateApiCosmoxCosmoxSdkPluginInstall(that: this, url: url);
 
   Future<List<PluginQueryItem>> pluginQuery({
@@ -6511,7 +6664,7 @@ class CosmoxSdkImpl extends RustOpaque implements CosmoxSdk {
     level: level,
   );
 
-  Future<String> resourceAddTag({
+  Future<List<ResourcesRelatedTags>> resourceAddTag({
     required BigInt rid,
     required Uint64List tagIds,
   }) => RustLib.instance.api.crateApiCosmoxCosmoxSdkResourceAddTag(
@@ -6525,11 +6678,6 @@ class CosmoxSdkImpl extends RustOpaque implements CosmoxSdk {
 
   Future<Resource> resourceGet({required BigInt rid}) => RustLib.instance.api
       .crateApiCosmoxCosmoxSdkResourceGet(that: this, rid: rid);
-
-  Future<String> resourceGetMetadata({required BigInt rid}) => RustLib
-      .instance
-      .api
-      .crateApiCosmoxCosmoxSdkResourceGetMetadata(that: this, rid: rid);
 
   Future<List<Resource>> resourceQuery({required BigInt lid}) => RustLib
       .instance
@@ -6560,7 +6708,7 @@ class CosmoxSdkImpl extends RustOpaque implements CosmoxSdk {
     params: params,
   );
 
-  Future<String> search({required SearchRequest request}) => RustLib
+  Future<List<Resource>> search({required SearchRequest request}) => RustLib
       .instance
       .api
       .crateApiCosmoxCosmoxSdkSearch(that: this, request: request);

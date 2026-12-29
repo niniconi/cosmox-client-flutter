@@ -29,7 +29,7 @@
 
 use crate::api::cosmox::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1630670969;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1300359056;
 
 // Section: executor
 
@@ -2506,66 +2506,6 @@ fn wire__crate__api__cosmox__CosmoxSdk_resourceGet_impl(
         },
     )
 }
-fn wire__crate__api__cosmox__CosmoxSdk_resourceGetMetadata_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CosmoxSdk_resourceGetMetadata",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
-            >>::sse_decode(&mut deserializer);
-            let api_rid = <u64>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| async move {
-                transform_result_sse::<_, crate::api::cosmox::SdkError>(
-                    (move || async move {
-                        let mut api_that_guard = None;
-                        let decode_indices_ =
-                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
-                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                    &api_that, 0, false,
-                                )],
-                            );
-                        for i in decode_indices_ {
-                            match i {
-                                0 => {
-                                    api_that_guard =
-                                        Some(api_that.lockable_decode_async_ref().await)
-                                }
-                                _ => unreachable!(),
-                            }
-                        }
-                        let api_that_guard = api_that_guard.unwrap();
-                        let output_ok = crate::api::cosmox::CosmoxSdk::resourceGetMetadata(
-                            &*api_that_guard,
-                            api_rid,
-                        )
-                        .await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
 fn wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4548,7 +4488,7 @@ const _: fn() = || {
         let _: u64 = Library.lid;
         let _: Option<String> = Library.name;
         let _: Option<String> = Library.description;
-        let _: Option<u64> = Library.r#type;
+        let _: u64 = Library.r#type;
         let _: u64 = Library.create_by_uid;
         let _: chrono::NaiveDateTime = Library.create_datetime;
         let _: chrono::NaiveDateTime = Library.last_update_datetime;
@@ -4576,6 +4516,7 @@ const _: fn() = || {
         let _: u64 = Permission.pid;
         let _: String = Permission.name;
         let _: Option<String> = Permission.description;
+        let _: i8 = Permission.builtin;
     }
     {
         let PluginConfig = None::<crate::api::cosmox::PluginConfig>.unwrap();
@@ -4613,14 +4554,21 @@ const _: fn() = || {
         let _: Option<u64> = Resource.lid;
         let _: chrono::NaiveDateTime = Resource.create_datetime;
         let _: chrono::NaiveDateTime = Resource.last_update_datetime;
-        let _: Option<u64> = Resource.metadata_index;
+        let _: u64 = Resource.level;
         let _: Option<u64> = Resource.cover;
+    }
+    {
+        let ResourcesRelatedTags = None::<crate::api::cosmox::ResourcesRelatedTags>.unwrap();
+        let _: u64 = ResourcesRelatedTags.rrtid;
+        let _: u64 = ResourcesRelatedTags.rid;
+        let _: u64 = ResourcesRelatedTags.tid;
     }
     {
         let Role = None::<crate::api::cosmox::Role>.unwrap();
         let _: u64 = Role.rid;
         let _: String = Role.name;
         let _: Option<String> = Role.description;
+        let _: i8 = Role.builtin;
     }
     {
         let ScanRun = None::<crate::api::cosmox::ScanRun>.unwrap();
@@ -4635,8 +4583,8 @@ const _: fn() = || {
         let _: u64 = ScanRun.unchanged_count;
         let _: u64 = ScanRun.removed_count;
         let _: u64 = ScanRun.scraped_count;
-        let _: Option<String> = ScanRun.started_at;
-        let _: Option<String> = ScanRun.finished_at;
+        let _: Option<chrono::NaiveDateTime> = ScanRun.started_at;
+        let _: Option<chrono::NaiveDateTime> = ScanRun.finished_at;
         let _: Option<String> = ScanRun.last_error;
     }
     {
@@ -4656,8 +4604,8 @@ const _: fn() = || {
         let _: u64 = ScanTask.removed_count;
         let _: u64 = ScanTask.scraped_count;
         let _: bool = ScanTask.cancel_requested;
-        let _: Option<String> = ScanTask.started_at;
-        let _: Option<String> = ScanTask.finished_at;
+        let _: Option<chrono::NaiveDateTime> = ScanTask.started_at;
+        let _: Option<chrono::NaiveDateTime> = ScanTask.finished_at;
         let _: Option<String> = ScanTask.last_error;
         let _: Vec<crate::api::cosmox::ScanRun> = ScanTask.runs;
     }
@@ -4676,7 +4624,7 @@ const _: fn() = || {
         let _: Option<String> = ScanTaskQueryRequest.scope;
         let _: Option<String> = ScanTaskQueryRequest.sort;
         let _: Option<u64> = ScanTaskQueryRequest.page;
-        let _: Option<u64> = ScanTaskQueryRequest.page_size;
+        let _: u64 = ScanTaskQueryRequest.page_size;
     }
     match None::<crate::api::cosmox::ScanTaskScope>.unwrap() {
         crate::api::cosmox::ScanTaskScope::All => {}
@@ -4717,10 +4665,10 @@ const _: fn() = || {
         let _: String = SearchRequest.keyword;
         let _: Option<Vec<String>> = SearchRequest.tags;
         let _: Option<u64> = SearchRequest.lid;
-        let _: Option<String> = SearchRequest.before_create_datetime;
-        let _: Option<String> = SearchRequest.after_create_datetime;
-        let _: Option<String> = SearchRequest.before_last_update_datetime;
-        let _: Option<String> = SearchRequest.after_last_update_datetime;
+        let _: Option<chrono::NaiveDateTime> = SearchRequest.before_create_datetime;
+        let _: Option<chrono::NaiveDateTime> = SearchRequest.after_create_datetime;
+        let _: Option<chrono::NaiveDateTime> = SearchRequest.before_last_update_datetime;
+        let _: Option<chrono::NaiveDateTime> = SearchRequest.after_last_update_datetime;
         let _: Option<String> = SearchRequest.sort;
         let _: Option<u64> = SearchRequest.page;
         let _: u64 = SearchRequest.page_size;
@@ -4875,6 +4823,13 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for i8 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i8().unwrap()
+    }
+}
+
 impl SseDecode for crate::api::cosmox::InitStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4905,7 +4860,7 @@ impl SseDecode for crate::api::cosmox::Library {
         let mut var_lid = <u64>::sse_decode(deserializer);
         let mut var_name = <Option<String>>::sse_decode(deserializer);
         let mut var_description = <Option<String>>::sse_decode(deserializer);
-        let mut var_type = <Option<u64>>::sse_decode(deserializer);
+        let mut var_type = <u64>::sse_decode(deserializer);
         let mut var_createByUid = <u64>::sse_decode(deserializer);
         let mut var_createDatetime = <chrono::NaiveDateTime>::sse_decode(deserializer);
         let mut var_lastUpdateDatetime = <chrono::NaiveDateTime>::sse_decode(deserializer);
@@ -5123,6 +5078,20 @@ impl SseDecode for Vec<crate::api::cosmox::Resource> {
     }
 }
 
+impl SseDecode for Vec<crate::api::cosmox::ResourcesRelatedTags> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::cosmox::ResourcesRelatedTags>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::cosmox::Role> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5306,6 +5275,17 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<chrono::NaiveDateTime> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<chrono::NaiveDateTime>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5378,10 +5358,12 @@ impl SseDecode for crate::api::cosmox::Permission {
         let mut var_pid = <u64>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_description = <Option<String>>::sse_decode(deserializer);
+        let mut var_builtin = <i8>::sse_decode(deserializer);
         return crate::api::cosmox::Permission {
             pid: var_pid,
             name: var_name,
             description: var_description,
+            builtin: var_builtin,
         };
     }
 }
@@ -5485,7 +5467,7 @@ impl SseDecode for crate::api::cosmox::Resource {
         let mut var_lid = <Option<u64>>::sse_decode(deserializer);
         let mut var_createDatetime = <chrono::NaiveDateTime>::sse_decode(deserializer);
         let mut var_lastUpdateDatetime = <chrono::NaiveDateTime>::sse_decode(deserializer);
-        let mut var_metadataIndex = <Option<u64>>::sse_decode(deserializer);
+        let mut var_level = <u64>::sse_decode(deserializer);
         let mut var_cover = <Option<u64>>::sse_decode(deserializer);
         return crate::api::cosmox::Resource {
             rid: var_rid,
@@ -5494,8 +5476,22 @@ impl SseDecode for crate::api::cosmox::Resource {
             lid: var_lid,
             create_datetime: var_createDatetime,
             last_update_datetime: var_lastUpdateDatetime,
-            metadata_index: var_metadataIndex,
+            level: var_level,
             cover: var_cover,
+        };
+    }
+}
+
+impl SseDecode for crate::api::cosmox::ResourcesRelatedTags {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_rrtid = <u64>::sse_decode(deserializer);
+        let mut var_rid = <u64>::sse_decode(deserializer);
+        let mut var_tid = <u64>::sse_decode(deserializer);
+        return crate::api::cosmox::ResourcesRelatedTags {
+            rrtid: var_rrtid,
+            rid: var_rid,
+            tid: var_tid,
         };
     }
 }
@@ -5506,10 +5502,12 @@ impl SseDecode for crate::api::cosmox::Role {
         let mut var_rid = <u64>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_description = <Option<String>>::sse_decode(deserializer);
+        let mut var_builtin = <i8>::sse_decode(deserializer);
         return crate::api::cosmox::Role {
             rid: var_rid,
             name: var_name,
             description: var_description,
+            builtin: var_builtin,
         };
     }
 }
@@ -5528,8 +5526,8 @@ impl SseDecode for crate::api::cosmox::ScanRun {
         let mut var_unchangedCount = <u64>::sse_decode(deserializer);
         let mut var_removedCount = <u64>::sse_decode(deserializer);
         let mut var_scrapedCount = <u64>::sse_decode(deserializer);
-        let mut var_startedAt = <Option<String>>::sse_decode(deserializer);
-        let mut var_finishedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_startedAt = <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
+        let mut var_finishedAt = <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
         let mut var_lastError = <Option<String>>::sse_decode(deserializer);
         return crate::api::cosmox::ScanRun {
             id: var_id,
@@ -5568,8 +5566,8 @@ impl SseDecode for crate::api::cosmox::ScanTask {
         let mut var_removedCount = <u64>::sse_decode(deserializer);
         let mut var_scrapedCount = <u64>::sse_decode(deserializer);
         let mut var_cancelRequested = <bool>::sse_decode(deserializer);
-        let mut var_startedAt = <Option<String>>::sse_decode(deserializer);
-        let mut var_finishedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_startedAt = <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
+        let mut var_finishedAt = <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
         let mut var_lastError = <Option<String>>::sse_decode(deserializer);
         let mut var_runs = <Vec<crate::api::cosmox::ScanRun>>::sse_decode(deserializer);
         return crate::api::cosmox::ScanTask {
@@ -5633,7 +5631,7 @@ impl SseDecode for crate::api::cosmox::ScanTaskQueryRequest {
         let mut var_scope = <Option<String>>::sse_decode(deserializer);
         let mut var_sort = <Option<String>>::sse_decode(deserializer);
         let mut var_page = <Option<u64>>::sse_decode(deserializer);
-        let mut var_pageSize = <Option<u64>>::sse_decode(deserializer);
+        let mut var_pageSize = <u64>::sse_decode(deserializer);
         return crate::api::cosmox::ScanTaskQueryRequest {
             lid: var_lid,
             status: var_status,
@@ -5730,10 +5728,13 @@ impl SseDecode for crate::api::cosmox::SearchRequest {
         let mut var_keyword = <String>::sse_decode(deserializer);
         let mut var_tags = <Option<Vec<String>>>::sse_decode(deserializer);
         let mut var_lid = <Option<u64>>::sse_decode(deserializer);
-        let mut var_beforeCreateDatetime = <Option<String>>::sse_decode(deserializer);
-        let mut var_afterCreateDatetime = <Option<String>>::sse_decode(deserializer);
-        let mut var_beforeLastUpdateDatetime = <Option<String>>::sse_decode(deserializer);
-        let mut var_afterLastUpdateDatetime = <Option<String>>::sse_decode(deserializer);
+        let mut var_beforeCreateDatetime =
+            <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
+        let mut var_afterCreateDatetime = <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
+        let mut var_beforeLastUpdateDatetime =
+            <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
+        let mut var_afterLastUpdateDatetime =
+            <Option<chrono::NaiveDateTime>>::sse_decode(deserializer);
         let mut var_sort = <Option<String>>::sse_decode(deserializer);
         let mut var_page = <Option<u64>>::sse_decode(deserializer);
         let mut var_pageSize = <u64>::sse_decode(deserializer);
@@ -6073,132 +6074,126 @@ fn pde_ffi_dispatcher_primary_impl(
         42 => {
             wire__crate__api__cosmox__CosmoxSdk_resourceGet_impl(port, ptr, rust_vec_len, data_len)
         }
-        43 => wire__crate__api__cosmox__CosmoxSdk_resourceGetMetadata_impl(
+        43 => wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__cosmox__CosmoxSdk_resourceQuery_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        45 => {
+        44 => {
             wire__crate__api__cosmox__CosmoxSdk_scannerInfo_impl(port, ptr, rust_vec_len, data_len)
         }
-        46 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskAdd_impl(
+        45 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskAdd_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskCancel_impl(
+        46 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskCancel_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskGet_impl(
+        47 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskGet_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskQuery_impl(
+        48 => wire__crate__api__cosmox__CosmoxSdk_scannerTaskQuery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__cosmox__CosmoxSdk_search_impl(port, ptr, rust_vec_len, data_len),
-        53 => {
+        49 => wire__crate__api__cosmox__CosmoxSdk_search_impl(port, ptr, rust_vec_len, data_len),
+        52 => {
             wire__crate__api__cosmox__CosmoxSdk_systemAbout_impl(port, ptr, rust_vec_len, data_len)
         }
-        54 => wire__crate__api__cosmox__CosmoxSdk_systemDeleteAll_impl(
+        53 => wire__crate__api__cosmox__CosmoxSdk_systemDeleteAll_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => {
+        54 => {
             wire__crate__api__cosmox__CosmoxSdk_systemInfo_impl(port, ptr, rust_vec_len, data_len)
         }
-        56 => wire__crate__api__cosmox__CosmoxSdk_systemLog_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__cosmox__CosmoxSdk_systemLogFiles_impl(
+        55 => wire__crate__api__cosmox__CosmoxSdk_systemLog_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__cosmox__CosmoxSdk_systemLogFiles_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        58 => wire__crate__api__cosmox__CosmoxSdk_systemRestart_impl(
+        57 => wire__crate__api__cosmox__CosmoxSdk_systemRestart_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        59 => wire__crate__api__cosmox__CosmoxSdk_systemShutdown_impl(
+        58 => wire__crate__api__cosmox__CosmoxSdk_systemShutdown_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__cosmox__CosmoxSdk_tagAdd_impl(port, ptr, rust_vec_len, data_len),
-        61 => {
+        59 => wire__crate__api__cosmox__CosmoxSdk_tagAdd_impl(port, ptr, rust_vec_len, data_len),
+        60 => {
             wire__crate__api__cosmox__CosmoxSdk_tagCatalog_impl(port, ptr, rust_vec_len, data_len)
         }
-        62 => wire__crate__api__cosmox__CosmoxSdk_tagGet_impl(port, ptr, rust_vec_len, data_len),
-        63 => {
+        61 => wire__crate__api__cosmox__CosmoxSdk_tagGet_impl(port, ptr, rust_vec_len, data_len),
+        62 => {
             wire__crate__api__cosmox__CosmoxSdk_tagGroupAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        64 => wire__crate__api__cosmox__CosmoxSdk_tagGroupDelete_impl(
+        63 => wire__crate__api__cosmox__CosmoxSdk_tagGroupDelete_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => {
+        64 => {
             wire__crate__api__cosmox__CosmoxSdk_tagGroupGet_impl(port, ptr, rust_vec_len, data_len)
         }
-        66 => wire__crate__api__cosmox__CosmoxSdk_tagGroupQuery_impl(
+        65 => wire__crate__api__cosmox__CosmoxSdk_tagGroupQuery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(port, ptr, rust_vec_len, data_len),
-        68 => {
+        66 => wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(port, ptr, rust_vec_len, data_len),
+        67 => {
             wire__crate__api__cosmox__CosmoxSdk_userDelete_impl(port, ptr, rust_vec_len, data_len)
         }
-        69 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
+        68 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => {
+        71 => {
             wire__crate__api__cosmox__CosmoxSdk_userRegister_impl(port, ptr, rust_vec_len, data_len)
         }
-        73 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
+        72 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => {
+        73 => {
             wire__crate__api__cosmox__CosmoxSdk_userRoleAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        75 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
+        74 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6214,8 +6209,8 @@ fn pde_ffi_dispatcher_sync_impl(
         9 => wire__crate__api__cosmox__CosmoxSdk_getToken_impl(ptr, rust_vec_len, data_len),
         20 => wire__crate__api__cosmox__CosmoxSdk_logout_impl(ptr, rust_vec_len, data_len),
         25 => wire__crate__api__cosmox__CosmoxSdk_new_impl(ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__cosmox__CosmoxSdk_setToken_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__cosmox__CosmoxSdk_staticItem_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__cosmox__CosmoxSdk_setToken_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__cosmox__CosmoxSdk_staticItem_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6482,6 +6477,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::Permission
             self.0.pid.into_into_dart().into_dart(),
             self.0.name.into_into_dart().into_dart(),
             self.0.description.into_into_dart().into_dart(),
+            self.0.builtin.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6599,7 +6595,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::Resource> 
             self.0.lid.into_into_dart().into_dart(),
             self.0.create_datetime.into_into_dart().into_dart(),
             self.0.last_update_datetime.into_into_dart().into_dart(),
-            self.0.metadata_index.into_into_dart().into_dart(),
+            self.0.level.into_into_dart().into_dart(),
             self.0.cover.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -6617,12 +6613,35 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::Resource>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::ResourcesRelatedTags> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.rrtid.into_into_dart().into_dart(),
+            self.0.rid.into_into_dart().into_dart(),
+            self.0.tid.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::cosmox::ResourcesRelatedTags>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::cosmox::ResourcesRelatedTags>>
+    for crate::api::cosmox::ResourcesRelatedTags
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::cosmox::ResourcesRelatedTags> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::cosmox::Role> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.rid.into_into_dart().into_dart(),
             self.0.name.into_into_dart().into_dart(),
             self.0.description.into_into_dart().into_dart(),
+            self.0.builtin.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7161,6 +7180,13 @@ impl SseEncode for i64 {
     }
 }
 
+impl SseEncode for i8 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i8(self).unwrap();
+    }
+}
+
 impl SseEncode for crate::api::cosmox::InitStatus {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7183,7 +7209,7 @@ impl SseEncode for crate::api::cosmox::Library {
         <u64>::sse_encode(self.lid, serializer);
         <Option<String>>::sse_encode(self.name, serializer);
         <Option<String>>::sse_encode(self.description, serializer);
-        <Option<u64>>::sse_encode(self.r#type, serializer);
+        <u64>::sse_encode(self.r#type, serializer);
         <u64>::sse_encode(self.create_by_uid, serializer);
         <chrono::NaiveDateTime>::sse_encode(self.create_datetime, serializer);
         <chrono::NaiveDateTime>::sse_encode(self.last_update_datetime, serializer);
@@ -7348,6 +7374,16 @@ impl SseEncode for Vec<crate::api::cosmox::Resource> {
     }
 }
 
+impl SseEncode for Vec<crate::api::cosmox::ResourcesRelatedTags> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::cosmox::ResourcesRelatedTags>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::cosmox::Role> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7497,6 +7533,16 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<chrono::NaiveDateTime> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <chrono::NaiveDateTime>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7563,6 +7609,7 @@ impl SseEncode for crate::api::cosmox::Permission {
         <u64>::sse_encode(self.pid, serializer);
         <String>::sse_encode(self.name, serializer);
         <Option<String>>::sse_encode(self.description, serializer);
+        <i8>::sse_encode(self.builtin, serializer);
     }
 }
 
@@ -7638,8 +7685,17 @@ impl SseEncode for crate::api::cosmox::Resource {
         <Option<u64>>::sse_encode(self.lid, serializer);
         <chrono::NaiveDateTime>::sse_encode(self.create_datetime, serializer);
         <chrono::NaiveDateTime>::sse_encode(self.last_update_datetime, serializer);
-        <Option<u64>>::sse_encode(self.metadata_index, serializer);
+        <u64>::sse_encode(self.level, serializer);
         <Option<u64>>::sse_encode(self.cover, serializer);
+    }
+}
+
+impl SseEncode for crate::api::cosmox::ResourcesRelatedTags {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.rrtid, serializer);
+        <u64>::sse_encode(self.rid, serializer);
+        <u64>::sse_encode(self.tid, serializer);
     }
 }
 
@@ -7649,6 +7705,7 @@ impl SseEncode for crate::api::cosmox::Role {
         <u64>::sse_encode(self.rid, serializer);
         <String>::sse_encode(self.name, serializer);
         <Option<String>>::sse_encode(self.description, serializer);
+        <i8>::sse_encode(self.builtin, serializer);
     }
 }
 
@@ -7666,8 +7723,8 @@ impl SseEncode for crate::api::cosmox::ScanRun {
         <u64>::sse_encode(self.unchanged_count, serializer);
         <u64>::sse_encode(self.removed_count, serializer);
         <u64>::sse_encode(self.scraped_count, serializer);
-        <Option<String>>::sse_encode(self.started_at, serializer);
-        <Option<String>>::sse_encode(self.finished_at, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.started_at, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.finished_at, serializer);
         <Option<String>>::sse_encode(self.last_error, serializer);
     }
 }
@@ -7690,8 +7747,8 @@ impl SseEncode for crate::api::cosmox::ScanTask {
         <u64>::sse_encode(self.removed_count, serializer);
         <u64>::sse_encode(self.scraped_count, serializer);
         <bool>::sse_encode(self.cancel_requested, serializer);
-        <Option<String>>::sse_encode(self.started_at, serializer);
-        <Option<String>>::sse_encode(self.finished_at, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.started_at, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.finished_at, serializer);
         <Option<String>>::sse_encode(self.last_error, serializer);
         <Vec<crate::api::cosmox::ScanRun>>::sse_encode(self.runs, serializer);
     }
@@ -7732,7 +7789,7 @@ impl SseEncode for crate::api::cosmox::ScanTaskQueryRequest {
         <Option<String>>::sse_encode(self.scope, serializer);
         <Option<String>>::sse_encode(self.sort, serializer);
         <Option<u64>>::sse_encode(self.page, serializer);
-        <Option<u64>>::sse_encode(self.page_size, serializer);
+        <u64>::sse_encode(self.page_size, serializer);
     }
 }
 
@@ -7808,10 +7865,10 @@ impl SseEncode for crate::api::cosmox::SearchRequest {
         <String>::sse_encode(self.keyword, serializer);
         <Option<Vec<String>>>::sse_encode(self.tags, serializer);
         <Option<u64>>::sse_encode(self.lid, serializer);
-        <Option<String>>::sse_encode(self.before_create_datetime, serializer);
-        <Option<String>>::sse_encode(self.after_create_datetime, serializer);
-        <Option<String>>::sse_encode(self.before_last_update_datetime, serializer);
-        <Option<String>>::sse_encode(self.after_last_update_datetime, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.before_create_datetime, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.after_create_datetime, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.before_last_update_datetime, serializer);
+        <Option<chrono::NaiveDateTime>>::sse_encode(self.after_last_update_datetime, serializer);
         <Option<String>>::sse_encode(self.sort, serializer);
         <Option<u64>>::sse_encode(self.page, serializer);
         <u64>::sse_encode(self.page_size, serializer);
@@ -7945,7 +8002,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -7984,7 +8041,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

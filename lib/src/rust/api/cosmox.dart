@@ -108,7 +108,7 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
 
   Future<String> pluginInfo();
 
-  Future<String> pluginInstall({String? url});
+  Future<void> pluginInstall({String? url});
 
   Future<List<PluginQueryItem>> pluginQuery({
     String? name,
@@ -132,7 +132,7 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
     required BigInt level,
   });
 
-  Future<String> resourceAddTag({
+  Future<List<ResourcesRelatedTags>> resourceAddTag({
     required BigInt rid,
     required Uint64List tagIds,
   });
@@ -140,8 +140,6 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
   Future<void> resourceDelete({required BigInt rid});
 
   Future<Resource> resourceGet({required BigInt rid});
-
-  Future<String> resourceGetMetadata({required BigInt rid});
 
   Future<List<Resource>> resourceQuery({required BigInt lid});
 
@@ -157,7 +155,7 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
     required ScanTaskQueryRequest params,
   });
 
-  Future<String> search({required SearchRequest request});
+  Future<List<Resource>> search({required SearchRequest request});
 
   void setToken({required String token});
 
@@ -309,7 +307,7 @@ class Library {
   final BigInt lid;
   final String? name;
   final String? description;
-  final BigInt? type;
+  final BigInt type;
   final BigInt createByUid;
   final DateTime createDatetime;
   final DateTime lastUpdateDatetime;
@@ -318,7 +316,7 @@ class Library {
     required this.lid,
     this.name,
     this.description,
-    this.type,
+    required this.type,
     required this.createByUid,
     required this.createDatetime,
     required this.lastUpdateDatetime,
@@ -512,11 +510,18 @@ class Permission {
   final BigInt pid;
   final String name;
   final String? description;
+  final int builtin;
 
-  const Permission({required this.pid, required this.name, this.description});
+  const Permission({
+    required this.pid,
+    required this.name,
+    this.description,
+    required this.builtin,
+  });
 
   @override
-  int get hashCode => pid.hashCode ^ name.hashCode ^ description.hashCode;
+  int get hashCode =>
+      pid.hashCode ^ name.hashCode ^ description.hashCode ^ builtin.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -525,7 +530,8 @@ class Permission {
           runtimeType == other.runtimeType &&
           pid == other.pid &&
           name == other.name &&
-          description == other.description;
+          description == other.description &&
+          builtin == other.builtin;
 }
 
 class PluginConfig {
@@ -644,7 +650,7 @@ class Resource {
   final BigInt? lid;
   final DateTime createDatetime;
   final DateTime lastUpdateDatetime;
-  final BigInt? metadataIndex;
+  final BigInt level;
   final BigInt? cover;
 
   const Resource({
@@ -654,7 +660,7 @@ class Resource {
     this.lid,
     required this.createDatetime,
     required this.lastUpdateDatetime,
-    this.metadataIndex,
+    required this.level,
     this.cover,
   });
 
@@ -666,7 +672,7 @@ class Resource {
       lid.hashCode ^
       createDatetime.hashCode ^
       lastUpdateDatetime.hashCode ^
-      metadataIndex.hashCode ^
+      level.hashCode ^
       cover.hashCode;
 
   @override
@@ -680,19 +686,50 @@ class Resource {
           lid == other.lid &&
           createDatetime == other.createDatetime &&
           lastUpdateDatetime == other.lastUpdateDatetime &&
-          metadataIndex == other.metadataIndex &&
+          level == other.level &&
           cover == other.cover;
+}
+
+class ResourcesRelatedTags {
+  final BigInt rrtid;
+  final BigInt rid;
+  final BigInt tid;
+
+  const ResourcesRelatedTags({
+    required this.rrtid,
+    required this.rid,
+    required this.tid,
+  });
+
+  @override
+  int get hashCode => rrtid.hashCode ^ rid.hashCode ^ tid.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResourcesRelatedTags &&
+          runtimeType == other.runtimeType &&
+          rrtid == other.rrtid &&
+          rid == other.rid &&
+          tid == other.tid;
 }
 
 class Role {
   final BigInt rid;
   final String name;
   final String? description;
+  final int builtin;
 
-  const Role({required this.rid, required this.name, this.description});
+  const Role({
+    required this.rid,
+    required this.name,
+    this.description,
+    required this.builtin,
+  });
 
   @override
-  int get hashCode => rid.hashCode ^ name.hashCode ^ description.hashCode;
+  int get hashCode =>
+      rid.hashCode ^ name.hashCode ^ description.hashCode ^ builtin.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -701,7 +738,8 @@ class Role {
           runtimeType == other.runtimeType &&
           rid == other.rid &&
           name == other.name &&
-          description == other.description;
+          description == other.description &&
+          builtin == other.builtin;
 }
 
 class ScanRun {
@@ -716,8 +754,8 @@ class ScanRun {
   final BigInt unchangedCount;
   final BigInt removedCount;
   final BigInt scrapedCount;
-  final String? startedAt;
-  final String? finishedAt;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
   final String? lastError;
 
   const ScanRun({
@@ -791,8 +829,8 @@ class ScanTask {
   final BigInt removedCount;
   final BigInt scrapedCount;
   final bool cancelRequested;
-  final String? startedAt;
-  final String? finishedAt;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
   final String? lastError;
   final List<ScanRun> runs;
 
@@ -903,7 +941,7 @@ class ScanTaskQueryRequest {
   final String? scope;
   final String? sort;
   final BigInt? page;
-  final BigInt? pageSize;
+  final BigInt pageSize;
 
   const ScanTaskQueryRequest({
     this.lid,
@@ -912,7 +950,7 @@ class ScanTaskQueryRequest {
     this.scope,
     this.sort,
     this.page,
-    this.pageSize,
+    required this.pageSize,
   });
 
   @override
@@ -991,10 +1029,10 @@ class SearchRequest {
   final String keyword;
   final List<String>? tags;
   final BigInt? lid;
-  final String? beforeCreateDatetime;
-  final String? afterCreateDatetime;
-  final String? beforeLastUpdateDatetime;
-  final String? afterLastUpdateDatetime;
+  final DateTime? beforeCreateDatetime;
+  final DateTime? afterCreateDatetime;
+  final DateTime? beforeLastUpdateDatetime;
+  final DateTime? afterLastUpdateDatetime;
   final String? sort;
   final BigInt? page;
   final BigInt pageSize;

@@ -59,6 +59,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  DateTime dco_decode_box_autoadd_Chrono_NaiveDateTime(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -95,6 +98,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  int dco_decode_i_8(dynamic raw);
 
   @protected
   InitStatus dco_decode_init_status(dynamic raw);
@@ -159,6 +165,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Resource> dco_decode_list_resource(dynamic raw);
 
   @protected
+  List<ResourcesRelatedTags> dco_decode_list_resources_related_tags(
+    dynamic raw,
+  );
+
+  @protected
   List<Role> dco_decode_list_role(dynamic raw);
 
   @protected
@@ -193,6 +204,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  DateTime? dco_decode_opt_box_autoadd_Chrono_NaiveDateTime(dynamic raw);
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -238,6 +252,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Resource dco_decode_resource(dynamic raw);
+
+  @protected
+  ResourcesRelatedTags dco_decode_resources_related_tags(dynamic raw);
 
   @protected
   Role dco_decode_role(dynamic raw);
@@ -347,6 +364,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  DateTime sse_decode_box_autoadd_Chrono_NaiveDateTime(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -391,6 +413,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_8(SseDeserializer deserializer);
 
   @protected
   InitStatus sse_decode_init_status(SseDeserializer deserializer);
@@ -465,6 +490,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Resource> sse_decode_list_resource(SseDeserializer deserializer);
 
   @protected
+  List<ResourcesRelatedTags> sse_decode_list_resources_related_tags(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Role> sse_decode_list_role(SseDeserializer deserializer);
 
   @protected
@@ -501,6 +531,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  DateTime? sse_decode_opt_box_autoadd_Chrono_NaiveDateTime(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -550,6 +585,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Resource sse_decode_resource(SseDeserializer deserializer);
+
+  @protected
+  ResourcesRelatedTags sse_decode_resources_related_tags(
+    SseDeserializer deserializer,
+  );
 
   @protected
   Role sse_decode_role(SseDeserializer deserializer);
@@ -670,6 +710,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_Chrono_NaiveDateTime(
+    DateTime self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
@@ -725,6 +771,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_init_status(InitStatus self, SseSerializer serializer);
@@ -823,6 +872,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_resource(List<Resource> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_resources_related_tags(
+    List<ResourcesRelatedTags> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_role(List<Role> self, SseSerializer serializer);
 
   @protected
@@ -860,6 +915,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_Chrono_NaiveDateTime(
+    DateTime? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(
@@ -920,6 +981,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_resource(Resource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_resources_related_tags(
+    ResourcesRelatedTags self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_role(Role self, SseSerializer serializer);

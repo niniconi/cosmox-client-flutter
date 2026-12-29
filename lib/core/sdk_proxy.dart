@@ -256,7 +256,7 @@ class SdkProxy {
         scope: scope,
         sort: sort,
         page: page,
-        pageSize: pageSize,
+        pageSize: pageSize ?? BigInt.from(40),
       ),
     ),
   );
@@ -319,7 +319,7 @@ class SdkProxy {
   Future<void> resourceDelete({required BigInt rid}) =>
       _void(() => _cosmox.resourceDelete(rid: rid));
 
-  Future<String> resourceAddTag({
+  Future<List<ResourcesRelatedTags>> resourceAddTag({
     required BigInt rid,
     required Uint64List tagIds,
   }) => _value(() => _cosmox.resourceAddTag(rid: rid, tagIds: tagIds));
@@ -352,14 +352,14 @@ class SdkProxy {
     () => _cosmox.metadataQuery(rootNode: rootNode, depth: depth, lid: lid),
   );
 
-  Future<String> search({
+  Future<List<Resource>> search({
     required String keyword,
     List<String>? tags,
     BigInt? lid,
-    String? beforeCreateDatetime,
-    String? afterCreateDatetime,
-    String? beforeLastUpdateDatetime,
-    String? afterLastUpdateDatetime,
+    DateTime? beforeCreateDatetime,
+    DateTime? afterCreateDatetime,
+    DateTime? beforeLastUpdateDatetime,
+    DateTime? afterLastUpdateDatetime,
   }) => _value(
     () => _cosmox.search(
       request: SearchRequest(
@@ -387,9 +387,6 @@ class SdkProxy {
 
   void logout() => _sync(() => _cosmox.logout());
 
-  Future<String> resourceGetMetadata({required BigInt rid}) =>
-      _value(() => _cosmox.resourceGetMetadata(rid: rid));
-
   Future<MetadataNode> metadataGet({required BigInt rid}) =>
       _value(() => _cosmox.metadataGet(rid: rid));
 
@@ -408,8 +405,8 @@ class SdkProxy {
         _cosmox.pluginQuery(name: name, status: status, pluginType: pluginType),
   );
 
-  Future<String> pluginInstall({String? url}) =>
-      _value(() => _cosmox.pluginInstall(url: url));
+  Future<void> pluginInstall({String? url}) =>
+      _void(() => _cosmox.pluginInstall(url: url));
 
   Future<void> pluginUninstall({required String name}) =>
       _void(() => _cosmox.pluginUninstall(name: name));

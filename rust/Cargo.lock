@@ -339,7 +339,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 [[package]]
 name = "cosmox-api"
 version = "0.0.1"
-source = "git+https://github.com/niniconi/cosmox.git?branch=dev#cd46af22c92086e883607f9d68d241d6886b17dc"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#a9f92c78b328beb26dacf70c6488e94e86756285"
 dependencies = [
  "anyhow",
  "bincode",
@@ -352,7 +352,7 @@ dependencies = [
 [[package]]
 name = "cosmox-macros"
 version = "0.0.1"
-source = "git+https://github.com/niniconi/cosmox.git?branch=dev#cd46af22c92086e883607f9d68d241d6886b17dc"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#a9f92c78b328beb26dacf70c6488e94e86756285"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -362,7 +362,7 @@ dependencies = [
 [[package]]
 name = "cosmox-sdk"
 version = "0.0.1"
-source = "git+https://github.com/niniconi/cosmox.git?branch=dev#cd46af22c92086e883607f9d68d241d6886b17dc"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#a9f92c78b328beb26dacf70c6488e94e86756285"
 dependencies = [
  "chrono",
  "cosmox-api",
