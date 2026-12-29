@@ -55,14 +55,12 @@ class _LoginPageState extends State<LoginPage> {
         );
 
         if (token != null) {
-          await auth.storeToken(token);
+          await auth.storeTokenAndRedirect(token);
           _logger.info('[Login] Success - user: ${payload["username"]}');
 
           if (onSubmitted != null) {
             onSubmitted!(payload["username"], payload["password"]);
           }
-
-          auth.stateNext();
         } else {
           _logger.warning('[Login] Login returned no token');
           loginError('Login failed - unexpected error');

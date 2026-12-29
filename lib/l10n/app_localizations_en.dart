@@ -712,4 +712,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmUninstallPlugin => 'Uninstall plugin';
+
+  @override
+  String get serverUnreachable =>
+      'Cannot reach the server. Check the address and network, then try again.';
+
+  @override
+  String get serverResponseError =>
+      'The server responded with an error. Please try again later.';
+
+  @override
+  String get invalidServerResponse =>
+      'This address did not return a valid Cosmox server response.';
+
+  @override
+  String get serverAlreadyInitialized =>
+      'This server is already initialized. Please sign in.';
+
+  @override
+  String get initializationFailed =>
+      'Failed to initialize server. Please check the password and try again.';
+
+  @override
+  String get initializationStillPending =>
+      'Administrator account is not initialized yet. Please create it first.';
+
+  @override
+  String get adminUsernameFixedHint =>
+      'The administrator username is fixed as admin.';
 }

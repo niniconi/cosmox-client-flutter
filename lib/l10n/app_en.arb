@@ -240,5 +240,12 @@
   "disable": "Disable",
   "pluginUrl": "Plugin URL",
   "pluginInstalled": "Plugin installed",
-  "confirmUninstallPlugin": "Uninstall plugin"
+  "confirmUninstallPlugin": "Uninstall plugin",
+  "serverUnreachable": "Cannot reach the server. Check the address and network, then try again.",
+  "serverResponseError": "The server responded with an error. Please try again later.",
+  "invalidServerResponse": "This address did not return a valid Cosmox server response.",
+  "serverAlreadyInitialized": "This server is already initialized. Please sign in.",
+  "initializationFailed": "Failed to initialize server. Please check the password and try again.",
+  "initializationStillPending": "Administrator account is not initialized yet. Please create it first.",
+  "adminUsernameFixedHint": "The administrator username is fixed as admin."
 }

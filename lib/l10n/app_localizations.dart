@@ -1489,6 +1489,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uninstall plugin'**
   String get confirmUninstallPlugin;
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check the address and network, then try again.'**
+  String get serverUnreachable;
+
+  /// No description provided for @serverResponseError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server responded with an error. Please try again later.'**
+  String get serverResponseError;
+
+  /// No description provided for @invalidServerResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'This address did not return a valid Cosmox server response.'**
+  String get invalidServerResponse;
+
+  /// No description provided for @serverAlreadyInitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'This server is already initialized. Please sign in.'**
+  String get serverAlreadyInitialized;
+
+  /// No description provided for @initializationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to initialize server. Please check the password and try again.'**
+  String get initializationFailed;
+
+  /// No description provided for @initializationStillPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator account is not initialized yet. Please create it first.'**
+  String get initializationStillPending;
+
+  /// No description provided for @adminUsernameFixedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The administrator username is fixed as admin.'**
+  String get adminUsernameFixedHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cosmox_client_flutter/core/server_probe.dart';
 import 'package:cosmox_client_flutter/core/state.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 import 'package:flutter/material.dart';
@@ -10,14 +13,14 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 ///   - [SdkError_Unauthenticated] → [AuthController.triggerSessionExpired]
 ///   - [SdkError_ConnectionFailed] → [AuthController.triggerServerLost]
 /// Other errors are rethrown so callers can handle UI state.
-class SdkProxy {
+class SdkProxy implements ServerProbeGateway {
   static final SdkProxy _instance = SdkProxy._internal();
   static SdkProxy get instance => _instance;
   factory SdkProxy() => _instance;
   SdkProxy._internal();
 
   /// Cosmox sdk
-  late final CosmoxSdk _cosmox;
+  late CosmoxSdk _cosmox;
 
   T _sync<T>(T Function() fn) {
     try {
@@ -68,6 +71,36 @@ class SdkProxy {
   }
 
   void init({required String address}) => _cosmox = CosmoxSdk(address: address);
+
+  @override
+  void attachServer({required String address, String? token}) {
+    init(address: address);
+    if (token != null && token.isNotEmpty) {
+      _cosmox.setToken(token: token);
+    }
+  }
+
+  @override
+  Future<SystemInfo> probeAnonymous(String address) async {
+    final client = CosmoxSdk(address: address);
+    try {
+      return await client.systemInfo().timeout(serverProbeTimeout);
+    } on TimeoutException {
+      throw const SdkError.connectionFailed('Probe timed out');
+    }
+  }
+
+  @override
+  Future<TokenVerification> probeWithToken(String address, String token) async {
+    final client = CosmoxSdk(address: address);
+    try {
+      client.setToken(token: token);
+      final info = await client.systemInfo().timeout(serverProbeTimeout);
+      return TokenVerification(info: info, token: client.getToken() ?? token);
+    } on TimeoutException {
+      throw const SdkError.connectionFailed('Probe timed out');
+    }
+  }
 
   void setToken({required String token}) =>
       _sync(() => _cosmox.setToken(token: token));

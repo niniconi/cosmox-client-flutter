@@ -703,4 +703,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirmUninstallPlugin => '卸载插件';
+
+  @override
+  String get serverUnreachable => '无法连接到服务器，请检查地址和网络后重试。';
+
+  @override
+  String get serverResponseError => '服务器返回错误，请稍后重试。';
+
+  @override
+  String get invalidServerResponse => '该地址未返回有效的 Cosmox 服务器响应。';
+
+  @override
+  String get serverAlreadyInitialized => '该服务器已完成初始化，请直接登录。';
+
+  @override
+  String get initializationFailed => '服务器初始化失败，请检查密码后重试。';
+
+  @override
+  String get initializationStillPending => '管理员账户尚未初始化完成，请先创建管理员账户。';
+
+  @override
+  String get adminUsernameFixedHint => '管理员用户名固定为 admin。';
 }

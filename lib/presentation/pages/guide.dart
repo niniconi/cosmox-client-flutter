@@ -5,15 +5,13 @@ import 'package:cosmox_client_flutter/models/location.dart';
 import 'package:cosmox_client_flutter/core/global_keys.dart';
 import 'package:cosmox_client_flutter/core/state.dart';
 import 'package:cosmox_client_flutter/core/common.dart';
+import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:provider/provider.dart';
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-
-String _adminPassword = '';
-String _adminConfirmPassword = '';
 
 // Guide Shell — thick M3 animated progress bar
 // + step dots + fade-slide page transition
@@ -58,6 +56,21 @@ class GuideShellPage extends StatelessWidget {
                     const SizedBox(width: 40),
                   const SizedBox(width: 8),
                   Expanded(child: _M3ProgressBar(currentStep: currentStep)),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: AppLocalizations.of(context)!.selectOtherServer,
+                    icon: const Icon(Icons.dns_outlined),
+                    style: IconButton.styleFrom(
+                      backgroundColor: cs.surfaceContainerHighest,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      context.read<AuthController>().backToServerSelection();
+                      context.go('/select/server');
+                    },
+                  ),
                 ],
               ),
             ),
@@ -281,25 +294,61 @@ class GuideStep2Page extends StatefulWidget {
 class _GuideStep2PageState extends State<GuideStep2Page> {
   final Logger _logger = Logger('GuidePage');
   final _formKey = GlobalKey<FormState>();
-  String username = '';
-  String nickname = '';
-  String password = '';
-  String confirmPassword = '';
+  String _password = '';
+  String _confirmPassword = '';
+  bool _isSubmitting = false;
 
-  Future<bool> _initServer() async {
-    try {
-      await SdkProxy.instance.initialize(
-        adminPassword: _adminPassword,
-        confirmPassword: _adminConfirmPassword,
-      );
-      return true;
-    } catch (error) {
-      _logger.severe('Init Server failed', error);
-      scaffoldMessengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+  Future<void> _submitForm() async {
+    if (_isSubmitting || !(_formKey.currentState?.validate() ?? false)) {
+      return;
     }
-    return false;
+    _formKey.currentState!.save();
+
+    final l10n = AppLocalizations.of(context)!;
+    final auth = context.read<AuthController>();
+    final password = _password;
+    final confirmPassword = _confirmPassword;
+    setState(() => _isSubmitting = true);
+
+    try {
+      final result = await SdkProxy.instance.initialize(
+        adminPassword: password,
+        confirmPassword: confirmPassword,
+      );
+      if (!mounted) return;
+      if (result.initialized) {
+        context.go('/guide/3');
+        return;
+      }
+      _logger.warning('Server initialization returned initialized=false');
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(l10n.initializationFailed)),
+      );
+    } on SdkError_HttpError catch (error, st) {
+      if (!mounted) return;
+      if (error.status == 403 || error.status == 409) {
+        await auth.recheckServerState();
+        if (!mounted) return;
+        if (auth.status != AuthStatus.serverUninitialized) {
+          scaffoldMessengerKey.currentState?.showSnackBar(
+            SnackBar(content: Text(l10n.serverAlreadyInitialized)),
+          );
+          return;
+        }
+      }
+      _logger.severe('Init Server failed', error, st);
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(l10n.initializationFailed)),
+      );
+    } catch (error, st) {
+      _logger.severe('Init Server failed', error, st);
+      if (!mounted) return;
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(l10n.initializationFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -347,26 +396,20 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
                         key: _formKey,
                         child: Column(
                           children: [
-                            InputFormField(
-                              labelText: AppLocalizations.of(context)!.username,
-                              onSaved: (val) {
-                                if (val != null) username = val;
-                              },
-                              validator: (val) => Validate.username(val),
-                            ),
-                            const SizedBox(height: 14),
-                            InputFormField(
-                              labelText: AppLocalizations.of(context)!.nickname,
-                              onSaved: (val) {
-                                if (val != null) nickname = val;
-                              },
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.adminUsernameFixedHint,
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             InputFormField(
                               labelText: AppLocalizations.of(context)!.password,
                               onChanged: (val) {
-                                password = val;
-                                _adminPassword = val;
+                                _password = val;
                               },
                               validator: (val) => Validate.password(
                                 val,
@@ -380,13 +423,15 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
                               labelText: AppLocalizations.of(
                                 context,
                               )!.confirmPassword,
+                              onChanged: (val) {
+                                _confirmPassword = val;
+                              },
                               validator: (val) {
-                                if (password != val) {
+                                if (_password != val) {
                                   return AppLocalizations.of(
                                     context,
                                   )!.passwordNotMatch;
                                 }
-                                _adminConfirmPassword = val!;
                                 return null;
                               },
                             ),
@@ -403,16 +448,7 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
                     width: isDesktop ? 480 : double.infinity,
                     height: 52,
                     child: FilledButton(
-                      onPressed: () async {
-                        if (_formKey.currentState!.validate()) {
-                          _formKey.currentState!.save();
-                          final isSuccess = await _initServer();
-                          if (isSuccess) {
-                            if (!mounted || !context.mounted) return;
-                            context.go('/guide/3');
-                          }
-                        }
-                      },
+                      onPressed: _isSubmitting ? null : _submitForm,
                       style: FilledButton.styleFrom(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -422,7 +458,13 @@ class _GuideStep2PageState extends State<GuideStep2Page> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: Text(AppLocalizations.of(context)!.createAccount),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(AppLocalizations.of(context)!.createAccount),
                     ),
                   ),
                 ),
@@ -599,6 +641,32 @@ class GuideStep4Page extends StatefulWidget {
 
 class _GuideStep4PageState extends State<GuideStep4Page> {
   final Logger _logger = Logger('GuidePage');
+  bool _isCompleting = false;
+
+  Future<void> _complete() async {
+    if (_isCompleting) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    final auth = context.read<AuthController>();
+    setState(() => _isCompleting = true);
+
+    final result = await auth.completeFirstBoot();
+    if (!mounted) return;
+    setState(() => _isCompleting = false);
+
+    if (auth.status == AuthStatus.unauthenticated) {
+      context.go('/login');
+    } else if (result.failure != null) {
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(serverProbeFailureText(l10n, result.failure!))),
+      );
+    } else {
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(l10n.initializationStillPending)),
+      );
+      context.go('/guide/2');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -694,8 +762,7 @@ class _GuideStep4PageState extends State<GuideStep4Page> {
                     width: isDesktop ? 480 : double.infinity,
                     height: 52,
                     child: FilledButton(
-                      onPressed: () =>
-                          context.read<AuthController>().stateNext(),
+                      onPressed: _isCompleting ? null : _complete,
                       style: FilledButton.styleFrom(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -705,7 +772,13 @@ class _GuideStep4PageState extends State<GuideStep4Page> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: Text(AppLocalizations.of(context)!.confirm),
+                      child: _isCompleting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(AppLocalizations.of(context)!.confirm),
                     ),
                   ),
                 ),
