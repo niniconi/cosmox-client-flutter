@@ -19,8 +19,8 @@ class SduiValue {
 
   dynamic resolve(Map<String, dynamic> scope) {
     final path = pointer;
-    if (path == null) return literal;
-    return _resolvePointer(scope, path);
+    if (path != null) return _resolvePointer(scope, path);
+    return _resolveNested(literal, scope);
   }
 }
 
@@ -145,6 +145,7 @@ class SduiSlot extends StatefulWidget {
     required this.fallback,
     required this.callbacks,
     this.revision = 0,
+    this.fill = false,
   });
 
   final String slot;
@@ -152,6 +153,7 @@ class SduiSlot extends StatefulWidget {
   final Widget fallback;
   final SduiActionCallbacks callbacks;
   final int revision;
+  final bool fill;
 
   @override
   State<SduiSlot> createState() => _SduiSlotState();
@@ -188,22 +190,31 @@ class _SduiSlotState extends State<SduiSlot> {
           return widget.fallback;
         }
 
+        final children = snapshot.data!
+            .map((contribution) {
+              final rawDocument = contribution['document'];
+              if (rawDocument is! Map) return const SizedBox.shrink();
+              final document = SduiDocument.fromJson(
+                Map<String, dynamic>.from(rawDocument),
+              );
+              return SduiRenderer(
+                document: document,
+                context: widget.context,
+                callbacks: widget.callbacks,
+              );
+            })
+            .toList(growable: false);
+        if (widget.fill) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children
+                .map((child) => Expanded(child: child))
+                .toList(growable: false),
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: snapshot.data!
-              .map((contribution) {
-                final rawDocument = contribution['document'];
-                if (rawDocument is! Map) return const SizedBox.shrink();
-                final document = SduiDocument.fromJson(
-                  Map<String, dynamic>.from(rawDocument),
-                );
-                return SduiRenderer(
-                  document: document,
-                  context: widget.context,
-                  callbacks: widget.callbacks,
-                );
-              })
-              .toList(growable: false),
+          children: children,
         );
       },
     );
@@ -241,6 +252,8 @@ class SduiRenderer extends StatelessWidget {
         return _buildFlex(context, node, scope, direction: Axis.horizontal);
       case 'stack':
         return _buildStack(context, node, scope);
+      case 'tabs':
+        return _buildTabs(context, node, scope);
       case 'divider':
         return _buildDivider(context, node, scope);
       case 'text':
@@ -319,18 +332,22 @@ class SduiRenderer extends StatelessWidget {
       children.add(_buildNode(context, child, scope));
     }
 
+    final onTap = node.on['tap'];
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: _asEdgeInsets(_prop(node, 'padding', scope), fallback: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
+      child: InkWell(
+        onTap: onTap == null ? null : () => _dispatch(context, onTap, scope),
+        child: Padding(
+          padding: _asEdgeInsets(_prop(node, 'padding', scope), fallback: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
         ),
       ),
     );
@@ -384,6 +401,42 @@ class SduiRenderer extends StatelessWidget {
           );
 
     return Padding(padding: padding, child: flex);
+  }
+
+  Widget _buildTabs(
+    BuildContext context,
+    SduiNode node,
+    Map<String, dynamic> scope,
+  ) {
+    final count = node.children.length;
+    if (count == 0) return const SizedBox.shrink();
+    final rawLabels = _prop(node, 'labels', scope);
+    final labels = rawLabels is List
+        ? rawLabels.map((label) => _asText(label) ?? '').toList(growable: false)
+        : const <String>[];
+    final tabs = List.generate(
+      count,
+      (index) => Tab(text: index < labels.length ? labels[index] : ''),
+    );
+    return DefaultTabController(
+      length: count,
+      child: Column(
+        children: [
+          TabBar(isScrollable: count > 3, tabs: tabs),
+          Expanded(
+            child: TabBarView(
+              children: node.children
+                  .map(
+                    (child) => SingleChildScrollView(
+                      child: _buildNode(context, child, scope),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildDivider(
@@ -799,11 +852,16 @@ class SduiRenderer extends StatelessWidget {
                 Map<String, dynamic>.from(item),
                 '/${entry.key}',
               );
-              if (actual != entry.value) return false;
+              if (!_matchesFilter(actual, entry.value)) return false;
             }
             return true;
           })
           .toList(growable: false);
+    }
+
+    final sort = _prop(node, 'sort', scope);
+    if (sort is List && sort.isNotEmpty) {
+      result = _sortItems(result, sort);
     }
 
     final limit = _asInt(_prop(node, 'limit', scope));
@@ -949,6 +1007,93 @@ class SduiRenderer extends StatelessWidget {
   dynamic _prop(SduiNode node, String name, Map<String, dynamic> scope) {
     return node.props[name]?.resolve(scope);
   }
+}
+
+bool _matchesFilter(dynamic actual, dynamic expected) {
+  if (expected is Map) {
+    if (expected.containsKey('exists')) {
+      final want = expected['exists'] == true;
+      return (actual != null) == want;
+    }
+    if (expected.containsKey('prefix')) {
+      final prefix = expected['prefix'];
+      return prefix is String && actual is String && actual.startsWith(prefix);
+    }
+    if (expected.containsKey('eq')) return actual == expected['eq'];
+    if (expected.containsKey('ne')) return actual != expected['ne'];
+    if (expected.containsKey('contains')) {
+      final needle = expected['contains'];
+      if (actual is String && needle is String) {
+        return actual.contains(needle);
+      }
+      if (actual is List) return actual.contains(needle);
+      return false;
+    }
+    if (expected.containsKey('in')) {
+      final candidates = expected['in'];
+      return candidates is List && candidates.contains(actual);
+    }
+  }
+  return actual == expected;
+}
+
+List<dynamic> _sortItems(List<dynamic> items, List<dynamic> specs) {
+  final indexed = List.generate(
+    items.length,
+    (index) => (index: index, value: items[index]),
+  );
+  indexed.sort((left, right) {
+    for (final spec in specs) {
+      if (spec is! Map) continue;
+      final path = spec['path'];
+      if (path is! String) continue;
+      final leftValue = _resolvePointer(left.value, '/$path');
+      final rightValue = _resolvePointer(right.value, '/$path');
+      final comparison = _compareSortValues(
+        leftValue,
+        rightValue,
+        spec['type'],
+      );
+      if (comparison != 0) {
+        return spec['order'] == 'desc' ? -comparison : comparison;
+      }
+    }
+    return left.index.compareTo(right.index);
+  });
+  return indexed.map((entry) => entry.value).toList(growable: false);
+}
+
+int _compareSortValues(dynamic left, dynamic right, dynamic type) {
+  if (type == 'number') {
+    final leftNumber = _asDouble(left);
+    final rightNumber = _asDouble(right);
+    if (leftNumber == null && rightNumber == null) return 0;
+    if (leftNumber == null) return 1;
+    if (rightNumber == null) return -1;
+    return leftNumber.compareTo(rightNumber);
+  }
+  final leftText = _asText(left) ?? '';
+  final rightText = _asText(right) ?? '';
+  return leftText.compareTo(rightText);
+}
+
+dynamic _resolveNested(dynamic value, Map<String, dynamic> scope) {
+  if (value is Map) {
+    if (value.length == 1 && value['bind'] is String) {
+      return _resolvePointer(scope, value['bind'] as String);
+    }
+    final resolved = <String, dynamic>{};
+    value.forEach((key, item) {
+      resolved[key.toString()] = _resolveNested(item, scope);
+    });
+    return resolved;
+  }
+  if (value is List) {
+    return value
+        .map((item) => _resolveNested(item, scope))
+        .toList(growable: false);
+  }
+  return value;
 }
 
 dynamic _resolvePointer(Map<String, dynamic> scope, String pointer) {
