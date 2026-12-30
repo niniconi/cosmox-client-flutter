@@ -6,41 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
-// Playback helpers for the resource detail page: resolve the authenticated
-// media URL for a file node via its `data_file_map_id` and route to the
-// video player. The backend currently serves video only, so every playable
-// file is played through [VideoPlayerPage].
+// Playback helpers for the resource detail page: resolve authenticated media
+// URLs and route to the video player.
 final Logger _playbackLogger = Logger('MediaPlayback');
-
-/// Collects the file nodes under [root] as a flat list whose order exactly
-/// mirrors the Episodes tab: branches keep their tree order and the file
-/// children of each branch are ordered by `episode_number`. Playback then
-/// follows the same order the user sees in the panel.
-List<MetadataNode> collectPlayableFiles(MetadataNode root) {
-  final out = <MetadataNode>[];
-  final branches = root.subMetadatas.where((c) {
-    final hasFiles = c.subMetadatas.any(
-      (x) => x.metadataType == MetadataType.file,
-    );
-    final hasSeason = extendValue(c.extend, 'season_number').isNotEmpty;
-    return hasFiles || hasSeason;
-  });
-  for (final branch in branches) {
-    final episodes =
-        branch.subMetadatas
-            .where((c) => c.metadataType == MetadataType.file)
-            .toList()
-          ..sort(_compareByEpisodeNumber);
-    out.addAll(episodes);
-  }
-  return out;
-}
-
-int _compareByEpisodeNumber(MetadataNode a, MetadataNode b) {
-  final an = int.tryParse(extendValue(a.extend, 'episode_number')) ?? 0;
-  final bn = int.tryParse(extendValue(b.extend, 'episode_number')) ?? 0;
-  return an.compareTo(bn);
-}
 
 /// Resolves the auth-aware pull URL for a file node, or null when there is no
 /// `data_file_map_id` or the pull fails.
@@ -56,39 +24,40 @@ Future<String?> mediaUrl(MetadataNode node) async {
   }
 }
 
-/// Human-friendly title for a file node, e.g. "E3  My Episode".
-String mediaTitle(MetadataNode node) {
-  final episodeNum = extendValue(node.extend, 'episode_number');
-  final name = cleanFileName(
-    node.name.isEmpty ? 'Episode $episodeNum' : node.name,
-  );
-  return episodeNum.isNotEmpty ? 'E$episodeNum  $name' : name;
+/// Collects every metadata node that has a media file attached, in tree order.
+List<MetadataNode> collectMediaNodes(MetadataNode root) {
+  final out = <MetadataNode>[];
+  void walk(MetadataNode node) {
+    if (node.dataFileMapId != null) out.add(node);
+    for (final child in node.subMetadatas) {
+      walk(child);
+    }
+  }
+
+  walk(root);
+  return out;
 }
 
-/// Resolves the media URLs for every playable file under [root] and opens the
-/// video player. Playback starts at [startAt] when given, otherwise at the
-/// first file. Files whose URL cannot be resolved are skipped; nothing happens
-/// when no playable file remains.
-Future<void> openVideoPlayback(
+/// Opens the player for all media nodes under [root], starting at [startAt]
+/// when provided. This does not depend on any plugin-specific metadata shape.
+Future<void> openMediaPlayback(
   BuildContext context,
   MetadataNode root, {
   MetadataNode? startAt,
 }) async {
-  final files = collectPlayableFiles(root);
+  final files = collectMediaNodes(root);
   final items = <PlaybackItem>[];
   int? resolvedStart;
   for (final file in files) {
     final url = await mediaUrl(file);
     if (url == null) continue;
     if (identical(file, startAt)) resolvedStart = items.length;
-    items.add(PlaybackItem(title: mediaTitle(file), url: url));
+    final title = cleanFileName(file.name.isEmpty ? 'Media' : file.name);
+    items.add(PlaybackItem(title: title, url: url));
   }
   if (items.isEmpty) return;
 
   final token = SdkProxy.instance.getToken();
-
-  // The URLs were resolved across several awaits; the page may have been
-  // disposed meanwhile, so bail out instead of navigating on a dead context.
   if (!context.mounted) return;
 
   context.push(

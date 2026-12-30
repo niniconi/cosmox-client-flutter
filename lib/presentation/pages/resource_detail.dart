@@ -3,13 +3,15 @@ import 'dart:ui';
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:cosmox_client_flutter/l10n/app_localizations.dart';
 import 'package:cosmox_client_flutter/presentation/pages/error.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/cast_tab.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/episodes_tab.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/intro_tab.dart';
 import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_parser.dart';
+import 'package:cosmox_client_flutter/presentation/pages/resource_detail/sdui_context.dart';
 import 'package:cosmox_client_flutter/presentation/pages/resource_detail/media_playback.dart';
+import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_detail_dialog.dart';
+import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_tree_view.dart';
+import 'package:cosmox_client_flutter/presentation/widgets/sdui_renderer.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -28,6 +30,8 @@ class ResourceDetailPage extends StatefulWidget {
 class _ResourceDetailPageState extends State<ResourceDetailPage> {
   final Logger _logger = Logger('ResourceDetailPage');
   MetadataNode? _loadedMetadata;
+  ResourceDetailSdui? _sdui;
+  int _revision = 0;
   final Detail _dumpyData = (
     resource: Resource(
       rid: BigInt.zero,
@@ -43,6 +47,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
 
   void _refresh() {
     setState(() {
+      _revision++;
       _detailFuture = _fetchDetail();
     });
   }
@@ -86,39 +91,36 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
   void _playNow() {
     final metadata = _loadedMetadata;
     if (metadata == null) return;
-    openVideoPlayback(context, metadata);
+    openMediaPlayback(context, metadata);
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _playNow,
-          label: Text(AppLocalizations.of(context)!.playNow),
-          icon: const Icon(Icons.play_arrow),
-          backgroundColor: colorScheme.primaryContainer,
-          foregroundColor: colorScheme.onPrimaryContainer,
-        ),
-        body: FutureBuilder(
-          future: _detailFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return _buildContent(isLoading: true, data: _dumpyData);
-            }
-            if (snapshot.hasError || snapshot.data == null) {
-              return ErrorBlock(
-                message: snapshot.hasError
-                    ? '${snapshot.error}'
-                    : 'Resource not found',
-                onRetry: _refresh,
-              );
-            }
-            return _buildContent(isLoading: false, data: snapshot.data!);
-          },
-        ),
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _playNow,
+        label: Text(AppLocalizations.of(context)!.playNow),
+        icon: const Icon(Icons.play_arrow),
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
+      ),
+      body: FutureBuilder(
+        future: _detailFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return _buildContent(isLoading: true, data: _dumpyData);
+          }
+          if (snapshot.hasError || snapshot.data == null) {
+            return ErrorBlock(
+              message: snapshot.hasError
+                  ? '${snapshot.error}'
+                  : 'Resource not found',
+              onRetry: _refresh,
+            );
+          }
+          return _buildContent(isLoading: false, data: snapshot.data!);
+        },
       ),
     );
   }
@@ -127,17 +129,20 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
     final resource = data.resource;
     final metadata = data.metadata;
     _loadedMetadata = metadata;
-    final extend = metadata.extend;
+    final sdui = ResourceDetailSdui.build(
+      resource: resource,
+      metadata: metadata,
+      loc: AppLocalizations.of(context)!,
+      statusBarTop: MediaQuery.of(context).padding.top,
+    );
+    _sdui = sdui;
+    final callbacks = SduiActionCallbacks(
+      onOpenResource: _onOpenResource,
+      onPageChanged: (_) {},
+      onRefresh: _refresh,
+      onInvokeCommand: _onInvokeCommand,
+    );
     final coverFuture = coverUrl(metadata.coverFileMapId);
-    var rating = extendValue(extend, 'rating');
-    if (rating.isEmpty) rating = extendValue(extend, 'score');
-    final platform = extendValue(extend, 'platform');
-    final eps = extendValue(extend, 'eps');
-    final startDate = extendValue(extend, 'start_date');
-    final title = titleFromJson(extendValue(extend, 'titles'));
-    final displayTitle = title.isNotEmpty
-        ? title
-        : (resource.name ?? 'Unknown name');
 
     return Skeletonizer(
       enabled: isLoading,
@@ -164,112 +169,106 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
             ],
             flexibleSpace: LayoutBuilder(
               builder: (context, constraints) {
-                double top = constraints.biggest.height;
-                double statusBarHeight = MediaQuery.of(context).padding.top;
-                bool isCollapsed =
+                final top = constraints.biggest.height;
+                final statusBarHeight = MediaQuery.of(context).padding.top;
+                final isCollapsed =
                     top <= (statusBarHeight + kToolbarHeight + 20);
-
-                return FlexibleSpaceBar(
-                  collapseMode: CollapseMode.parallax,
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const SizedBox.shrink(),
-                      BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Theme.of(
-                                  context,
-                                ).colorScheme.shadow.withAlpha(75),
-                                Theme.of(context).colorScheme.surface,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: statusBarHeight + 10,
-                          left: 20,
-                        ),
-                        child: Row(
-                          children: [
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 200),
-                              opacity: isCollapsed ? 0 : 1,
-                              child: _buildPoster(coverFuture),
-                            ),
-                            const SizedBox(width: 15),
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AnimatedDefaultTextStyle(
-                                    duration: const Duration(milliseconds: 200),
-                                    style: TextStyle(
-                                      fontSize: isCollapsed ? 20 : 26,
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                    ),
-                                    child: Text(displayTitle),
-                                  ),
-                                  if (!isCollapsed) ...[
-                                    const SizedBox(height: 8),
-                                    if (rating.isNotEmpty)
-                                      _buildScoreBadge(rating),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      _subtitle(platform, eps, startDate),
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                return SduiSlot(
+                  slot: 'resource.detail.header',
+                  context: sdui.context,
+                  fallback: _buildNativeHeader(
+                    isCollapsed: isCollapsed,
+                    resource: resource,
+                    coverFuture: coverFuture,
                   ),
+                  callbacks: callbacks,
+                  revision: _revision,
                 );
               },
-            ),
-
-            bottom: TabBar(
-              tabAlignment: TabAlignment.center,
-              isScrollable: false,
-              indicatorSize: TabBarIndicatorSize.label,
-              dividerColor: Theme.of(context).colorScheme.outline.withAlpha(0),
-              tabs: [
-                Tab(text: AppLocalizations.of(context)!.introduction),
-                Tab(text: AppLocalizations.of(context)!.episodes),
-                Tab(text: AppLocalizations.of(context)!.castTab),
-              ],
             ),
           ),
           SliverFillRemaining(
             hasScrollBody: true,
-            child: TabBarView(
-              children: [
-                IntroTab(metadata: metadata),
-                EpisodesTab(
-                  metadata: metadata,
-                  onPlay: (root, node) =>
-                      openVideoPlayback(context, root, startAt: node),
+            child: SduiSlot(
+              slot: 'resource.detail.content',
+              context: sdui.context,
+              fallback: MetadataTreeView(metadata: metadata),
+              callbacks: callbacks,
+              revision: _revision,
+              fill: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNativeHeader({
+    required bool isCollapsed,
+    required Resource resource,
+    required Future<String?> coverFuture,
+  }) {
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return FlexibleSpaceBar(
+      collapseMode: CollapseMode.parallax,
+      background: Stack(
+        fit: StackFit.expand,
+        children: [
+          const SizedBox.shrink(),
+          BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    colorScheme.shadow.withAlpha(75),
+                    colorScheme.surface,
+                  ],
                 ),
-                CastTab(metadata: metadata),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: statusBarHeight + 10, left: 20),
+            child: Row(
+              children: [
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: isCollapsed ? 0 : 1,
+                  child: _buildPoster(coverFuture),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: TextStyle(
+                          fontSize: isCollapsed ? 20 : 26,
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.onSurface,
+                        ),
+                        child: Text(resource.name ?? ''),
+                      ),
+                      if (!isCollapsed &&
+                          (resource.description ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          resource.description ?? '',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -278,13 +277,35 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
     );
   }
 
-  String _subtitle(String platform, String eps, String startDate) {
-    final parts = <String>[
-      if (platform.isNotEmpty) platform,
-      if (eps.isNotEmpty) '$eps集',
-      if (startDate.isNotEmpty) startDate,
-    ];
-    return parts.isEmpty ? '' : parts.join(' / ');
+  void _onOpenResource(BigInt rid) {
+    context.push('/resource/$rid');
+  }
+
+  void _onInvokeCommand(String command, Map<String, dynamic> args) {
+    final sdui = _sdui;
+    if (sdui == null) return;
+    switch (command) {
+      case 'play_media':
+        final id = _intArg(args['node_id']);
+        final node = id == null ? null : sdui.node(id);
+        final metadata = _loadedMetadata;
+        if (node == null || metadata == null) return;
+        openMediaPlayback(context, metadata, startAt: node);
+        break;
+      case 'open_metadata':
+        final id = _intArg(args['node_id']);
+        final node = id == null ? null : sdui.node(id);
+        if (node == null) return;
+        showMetadataDetailDialog(context, node);
+        break;
+    }
+  }
+
+  int? _intArg(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is BigInt) return value.toInt();
+    return null;
   }
 
   Widget _buildPoster(Future<String?> coverUrl) {
@@ -315,24 +336,6 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
               return SdkProxy.instance.authImage(url, context: context);
             },
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildScoreBadge(String score) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.tertiary,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        'Score $score',
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
         ),
       ),
     );
