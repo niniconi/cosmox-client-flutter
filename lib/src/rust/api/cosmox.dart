@@ -191,6 +191,8 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
 
   Future<List<Tag>> tagQuery();
 
+  Future<String> uiContributionsJson({required String slot});
+
   Future<void> userDelete({required BigInt uid});
 
   Future<User> userGet({required BigInt uid});

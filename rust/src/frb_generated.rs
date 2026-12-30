@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1300359056;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1078521463;
 
 // Section: executor
 
@@ -3873,6 +3873,66 @@ fn wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(
         },
     )
 }
+fn wire__crate__api__cosmox__CosmoxSdk_uiContributionsJson_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CosmoxSdk_uiContributionsJson",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CosmoxSdk>,
+            >>::sse_decode(&mut deserializer);
+            let api_slot = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::cosmox::SdkError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::cosmox::CosmoxSdk::uiContributionsJson(
+                            &*api_that_guard,
+                            api_slot,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__cosmox__CosmoxSdk_userDelete_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6163,37 +6223,43 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         66 => wire__crate__api__cosmox__CosmoxSdk_tagQuery_impl(port, ptr, rust_vec_len, data_len),
-        67 => {
+        67 => wire__crate__api__cosmox__CosmoxSdk_uiContributionsJson_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        68 => {
             wire__crate__api__cosmox__CosmoxSdk_userDelete_impl(port, ptr, rust_vec_len, data_len)
         }
-        68 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
+        69 => wire__crate__api__cosmox__CosmoxSdk_userGet_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__cosmox__CosmoxSdk_userQuery_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__cosmox__CosmoxSdk_userQueryDevices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => {
+        72 => {
             wire__crate__api__cosmox__CosmoxSdk_userRegister_impl(port, ptr, rust_vec_len, data_len)
         }
-        72 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
+        73 => wire__crate__api__cosmox__CosmoxSdk_userRegisterWithProfile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => {
+        74 => {
             wire__crate__api__cosmox__CosmoxSdk_userRoleAdd_impl(port, ptr, rust_vec_len, data_len)
         }
-        74 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
+        75 => wire__crate__api__cosmox__CosmoxSdk_userSelf_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__cosmox__CosmoxSdk_userUploadAvatar_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__cosmox__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

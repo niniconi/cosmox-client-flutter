@@ -953,6 +953,11 @@ impl CosmoxSdk {
         self.api.plugin_command(name, command, args).await
     }
 
+    pub async fn uiContributionsJson(&self, slot: String) -> Result<String, SdkError> {
+        let contributions = self.api.ui_contributions(slot).await?;
+        serde_json::to_string(&contributions).map_err(|err| SdkError::Internal(err.to_string()))
+    }
+
     // -----------------------------------------------------------------------
     // ACL
     // -----------------------------------------------------------------------

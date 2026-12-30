@@ -66,7 +66,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1300359056;
+  int get rustContentHash => -1078521463;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -392,6 +392,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<Tag>> crateApiCosmoxCosmoxSdkTagQuery({required CosmoxSdk that});
+
+  Future<String> crateApiCosmoxCosmoxSdkUiContributionsJson({
+    required CosmoxSdk that,
+    required String slot,
+  });
 
   Future<void> crateApiCosmoxCosmoxSdkUserDelete({
     required CosmoxSdk that,
@@ -2927,6 +2932,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "CosmoxSdk_tagQuery", argNames: ["that"]);
 
   @override
+  Future<String> crateApiCosmoxCosmoxSdkUiContributionsJson({
+    required CosmoxSdk that,
+    required String slot,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCosmoxSdk(
+            that,
+            serializer,
+          );
+          sse_encode_String(slot, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 67,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_sdk_error,
+        ),
+        constMeta: kCrateApiCosmoxCosmoxSdkUiContributionsJsonConstMeta,
+        argValues: [that, slot],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCosmoxCosmoxSdkUiContributionsJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "CosmoxSdk_uiContributionsJson",
+        argNames: ["that", "slot"],
+      );
+
+  @override
   Future<void> crateApiCosmoxCosmoxSdkUserDelete({
     required CosmoxSdk that,
     required BigInt uid,
@@ -2943,7 +2986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 68,
             port: port_,
           );
         },
@@ -2981,7 +3024,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 69,
             port: port_,
           );
         },
@@ -3017,7 +3060,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 70,
             port: port_,
           );
         },
@@ -3058,7 +3101,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 71,
             port: port_,
           );
         },
@@ -3100,7 +3143,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 72,
             port: port_,
           );
         },
@@ -3146,7 +3189,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 73,
             port: port_,
           );
         },
@@ -3193,7 +3236,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 74,
             port: port_,
           );
         },
@@ -3227,7 +3270,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 75,
             port: port_,
           );
         },
@@ -3264,7 +3307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 76,
             port: port_,
           );
         },
@@ -3294,7 +3337,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 77,
             port: port_,
           );
         },
@@ -6770,6 +6813,11 @@ class CosmoxSdkImpl extends RustOpaque implements CosmoxSdk {
 
   Future<List<Tag>> tagQuery() =>
       RustLib.instance.api.crateApiCosmoxCosmoxSdkTagQuery(that: this);
+
+  Future<String> uiContributionsJson({required String slot}) => RustLib
+      .instance
+      .api
+      .crateApiCosmoxCosmoxSdkUiContributionsJson(that: this, slot: slot);
 
   Future<void> userDelete({required BigInt uid}) => RustLib.instance.api
       .crateApiCosmoxCosmoxSdkUserDelete(that: this, uid: uid);

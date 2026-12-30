@@ -176,7 +176,7 @@ class _SduiSlotState extends State<SduiSlot> {
   }
 
   Future<List<Map<String, dynamic>>> _load() {
-    return SdkProxy.instance.uiContributions(widget.slot);
+    return SdkProxy.instance.uiContributions(slot: widget.slot);
   }
 
   @override

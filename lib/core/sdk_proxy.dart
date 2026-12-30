@@ -7,7 +7,6 @@ import 'package:cosmox_client_flutter/core/state.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:http/http.dart' as http;
 
 /// Singleton proxy around [CosmoxSdk].
 ///
@@ -234,30 +233,13 @@ class SdkProxy implements ServerProbeGateway {
   Future<Library> libraryGet({required BigInt lid}) =>
       _value(() => _cosmox.libraryGet(lid: lid));
 
-  Future<List<Map<String, dynamic>>> uiContributions(String slot) async {
-    final query = Uri.encodeQueryComponent(slot);
-    final url = staticItem(path: 'api/ui/contributions?slot=$query');
-    final token = getToken();
-    final response = await http
-        .get(
-          Uri.parse(url),
-          headers: token == null
-              ? const <String, String>{}
-              : <String, String>{'Authorization': 'Bearer $token'},
-        )
-        .timeout(const Duration(seconds: 10));
-    if (response.statusCode == 401) {
-      AuthController.instance.triggerSessionExpired();
-      throw StateError('Unauthenticated');
-    }
-    if (response.statusCode != 200) {
-      throw StateError(
-        'Failed to load UI contributions (${response.statusCode})',
-      );
-    }
-    final decoded = jsonDecode(response.body);
-    if (decoded is Map<String, dynamic> && decoded['data'] is List) {
-      return (decoded['data'] as List)
+  Future<List<Map<String, dynamic>>> uiContributions({
+    required String slot,
+  }) async {
+    final raw = await _value(() => _cosmox.uiContributionsJson(slot: slot));
+    final decoded = jsonDecode(raw);
+    if (decoded is List) {
+      return decoded
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList(growable: false);
