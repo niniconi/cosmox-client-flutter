@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cosmox_client_flutter/core/server_probe.dart';
 import 'package:cosmox_client_flutter/core/state.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -108,41 +109,32 @@ class SdkProxy implements ServerProbeGateway {
 
   String? getToken() => _sync(() => _cosmox.getToken());
 
-  /// Auth-aware image widget for URLs that need an `Authorization` header
-  /// (e.g. [itemPull] results). [context] provides the semantic color for the
-  /// placeholder/error box; the token comes from [getToken] and is sent as an
-  /// `Bearer <jwt>` header, matching the SDK's preferred auth scheme.
-  Widget authImage(
-    String? url, {
+  /// Image widget for a server file map id. The bytes are fetched through the
+  /// SDK so authentication and token renewal stay on the SDK transport.
+  Widget itemImage(
+    BigInt? id, {
     required BuildContext context,
     double? width,
     double? height,
     BoxFit fit = BoxFit.cover,
   }) {
-    if (url == null) {
-      return Container(
-        width: width,
-        height: height,
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      );
-    }
-    final token = getToken();
-    return CachedNetworkImage(
-      imageUrl: url,
+    final placeholder = Container(
+      width: width,
+      height: height,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    );
+    if (id == null) return placeholder;
+    return Image(
+      image: SdkItemImageProvider(id),
       width: width,
       height: height,
       fit: fit,
-      httpHeaders: token == null ? const {} : {'Authorization': 'Bearer $token'},
-      placeholder: (_, _) => Container(
-        width: width,
-        height: height,
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      ),
-      errorWidget: (_, _, _) => Container(
-        width: width,
-        height: height,
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      ),
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+        if (frame == null) return placeholder;
+        return child;
+      },
+      errorBuilder: (context, error, stackTrace) => placeholder,
     );
   }
 
@@ -428,8 +420,10 @@ class SdkProxy implements ServerProbeGateway {
   Future<PushResponse> itemPush({required Uint8List data}) =>
       _value(() => _cosmox.itemPush(data: data));
 
-  Future<String> itemPull({required BigInt id}) =>
+  Future<Uint8List> itemPull({required BigInt id}) =>
       _value(() => _cosmox.itemPull(id: id));
+
+  String itemStreamUrl({required BigInt id}) => _cosmox.itemStreamUrl(id: id);
 
   String staticItem({required String path}) => _cosmox.staticItem(path: path);
 
@@ -510,4 +504,47 @@ class SdkProxy implements ServerProbeGateway {
     required BigInt rid,
     required BigInt pid,
   }) => _void(() => _cosmox.aclAddPermissionForRole(rid: rid, pid: pid));
+}
+
+class SdkItemImageProvider extends ImageProvider<SdkItemImageProvider> {
+  const SdkItemImageProvider(this.id, {this.scale = 1.0});
+
+  final BigInt id;
+  final double scale;
+
+  @override
+  Future<SdkItemImageProvider> obtainKey(ImageConfiguration configuration) {
+    return SynchronousFuture<SdkItemImageProvider>(this);
+  }
+
+  @override
+  ImageStreamCompleter loadImage(
+    SdkItemImageProvider key,
+    ImageDecoderCallback decode,
+  ) {
+    return MultiFrameImageStreamCompleter(
+      codec: _loadAsync(key, decode),
+      scale: key.scale,
+      debugLabel: 'SdkItemImageProvider(${key.id})',
+    );
+  }
+
+  Future<ui.Codec> _loadAsync(
+    SdkItemImageProvider key,
+    ImageDecoderCallback decode,
+  ) async {
+    final bytes = await SdkProxy.instance.itemPull(id: key.id);
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    return decode(buffer);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SdkItemImageProvider && other.id == id && other.scale == scale;
+
+  @override
+  int get hashCode => Object.hash(id, scale);
+
+  @override
+  String toString() => 'SdkItemImageProvider($id)';
 }

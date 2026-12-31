@@ -16,7 +16,7 @@ Future<String?> mediaUrl(MetadataNode node) async {
   final id = node.dataFileMapId;
   if (id == null) return null;
   try {
-    final url = await SdkProxy.instance.itemPull(id: id);
+    final url = SdkProxy.instance.itemStreamUrl(id: id);
     return url.isEmpty ? null : url;
   } catch (error) {
     _playbackLogger.severe('Failed to resolve media URL', error);

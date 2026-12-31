@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:cosmox_client_flutter/l10n/app_localizations.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_parser.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
 import 'package:flutter/material.dart';
 
@@ -124,13 +123,7 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String?>(
-      future: coverUrl(coverId),
-      builder: (context, snapshot) {
-        final url = snapshot.hasData ? snapshot.data : null;
-        return SdkProxy.instance.authImage(url, context: context);
-      },
-    );
+    return SdkProxy.instance.itemImage(coverId, context: context);
   }
 }
 

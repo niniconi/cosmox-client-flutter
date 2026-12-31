@@ -1,6 +1,5 @@
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:cosmox_client_flutter/presentation/pages/error.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_parser.dart';
 import 'package:cosmox_client_flutter/presentation/widgets/page_switcher.dart';
 import 'package:cosmox_client_flutter/presentation/widgets/sdui_renderer.dart';
 import 'package:cosmox_client_flutter/src/rust/api/cosmox.dart';
@@ -159,16 +158,11 @@ class _LibraryViewerPageState extends State<LibraryViewPage> {
                     child: SizedBox(
                       height: 200,
                       width: 150,
-                      child: FutureBuilder<String?>(
-                        future: coverUrl(resource.cover),
-                        builder: (context, snapshot) {
-                          return SdkProxy.instance.authImage(
-                            snapshot.hasData ? snapshot.data : null,
-                            context: context,
-                            width: 150,
-                            height: 200,
-                          );
-                        },
+                      child: SdkProxy.instance.itemImage(
+                        resource.cover,
+                        context: context,
+                        width: 150,
+                        height: 200,
                       ),
                     ),
                   ),

@@ -39,9 +39,11 @@ abstract class CosmoxSdk implements RustOpaqueInterface {
     required String confirmPassword,
   });
 
-  Future<String> itemPull({required BigInt id});
+  Future<Uint8List> itemPull({required BigInt id});
 
   Future<PushResponse> itemPush({required List<int> data});
+
+  String itemStreamUrl({required BigInt id});
 
   Future<(Library, List<LibrariesRelatedTags>, List<LibraryPath>)> libraryAdd({
     required String name,

@@ -868,8 +868,13 @@ impl CosmoxSdk {
         self.api.item_push(data).await
     }
 
-    pub async fn itemPull(&self, id: u64) -> Result<String, SdkError> {
-        Ok(format!("{}/item/{id}/pull", self.api.api_url()))
+    pub async fn itemPull(&self, id: u64) -> Result<Vec<u8>, SdkError> {
+        self.api.item_pull(id).await
+    }
+
+    #[flutter_rust_bridge::frb(sync)]
+    pub fn itemStreamUrl(&self, id: u64) -> String {
+        format!("{}/item/{id}/pull", self.api.api_url())
     }
 
     #[flutter_rust_bridge::frb(sync)]

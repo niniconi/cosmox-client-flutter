@@ -1,7 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -1819,8 +1818,13 @@ class SduiRenderer extends StatelessWidget {
     double? height,
     BoxFit fit = BoxFit.cover,
   }) {
-    if (source is String && source.isNotEmpty) {
-      return SdkProxy.instance.authImage(
+    final placeholder = Container(
+      width: width,
+      height: height,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    );
+    if (source is BigInt) {
+      return SdkProxy.instance.itemImage(
         source,
         context: context,
         width: width,
@@ -1828,34 +1832,16 @@ class SduiRenderer extends StatelessWidget {
         fit: fit,
       );
     }
-    if (source is BigInt) {
-      return FutureBuilder<String?>(
-        future: coverUrl(source),
-        builder: (context, snapshot) {
-          return SdkProxy.instance.authImage(
-            snapshot.hasData ? snapshot.data : null,
-            context: context,
-            width: width,
-            height: height,
-            fit: fit,
-          );
-        },
-      );
-    }
     if (source is int) {
-      return _imageWidget(
-        context,
+      return SdkProxy.instance.itemImage(
         BigInt.from(source),
+        context: context,
         width: width,
         height: height,
         fit: fit,
       );
     }
-    return Container(
-      width: width,
-      height: height,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    );
+    return placeholder;
   }
 
   List<dynamic> _selectItems(

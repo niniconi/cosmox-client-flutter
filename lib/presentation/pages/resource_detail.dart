@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:cosmox_client_flutter/core/sdk_proxy.dart';
 import 'package:cosmox_client_flutter/l10n/app_localizations.dart';
 import 'package:cosmox_client_flutter/presentation/pages/error.dart';
-import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_parser.dart';
 import 'package:cosmox_client_flutter/presentation/pages/resource_detail/sdui_context.dart';
 import 'package:cosmox_client_flutter/presentation/pages/resource_detail/media_playback.dart';
 import 'package:cosmox_client_flutter/presentation/pages/resource_detail/metadata_detail_dialog.dart';
@@ -173,7 +172,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
       onRefresh: _refresh,
       onInvokeCommand: _onInvokeCommand,
     );
-    final coverFuture = coverUrl(metadata.coverFileMapId);
+    final coverId = metadata.coverFileMapId;
     final tabsDocument = _tabsDocument;
     final tabLabels = tabsDocument == null
         ? const <String>[]
@@ -231,7 +230,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
                   fallback: _buildNativeHeader(
                     isCollapsed: isCollapsed,
                     resource: resource,
-                    coverFuture: coverFuture,
+                    coverId: coverId,
                   ),
                   callbacks: callbacks,
                   revision: _revision,
@@ -273,7 +272,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
   Widget _buildNativeHeader({
     required bool isCollapsed,
     required Resource resource,
-    required Future<String?> coverFuture,
+    required BigInt? coverId,
   }) {
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final colorScheme = Theme.of(context).colorScheme;
@@ -301,7 +300,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: isCollapsed ? 0 : 1,
-                child: _buildPoster(coverFuture),
+                child: _buildPoster(coverId),
               ),
               const SizedBox(width: 15),
               Expanded(
@@ -369,7 +368,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
     return null;
   }
 
-  Widget _buildPoster(Future<String?> coverUrl) {
+  Widget _buildPoster(BigInt? coverId) {
     return Container(
       height: 160,
       decoration: BoxDecoration(
@@ -385,18 +384,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
         aspectRatio: 3 / 4,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: FutureBuilder<String?>(
-            future: coverUrl,
-            builder: (context, snapshot) {
-              final url = snapshot.hasData ? snapshot.data : null;
-              if (url == null) {
-                return Container(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                );
-              }
-              return SdkProxy.instance.authImage(url, context: context);
-            },
-          ),
+          child: SdkProxy.instance.itemImage(coverId, context: context),
         ),
       ),
     );
