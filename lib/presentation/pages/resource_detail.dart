@@ -31,6 +31,8 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
   final Logger _logger = Logger('ResourceDetailPage');
   MetadataNode? _loadedMetadata;
   ResourceDetailSdui? _sdui;
+  SduiDocument? _tabsDocument;
+  List<Map<String, dynamic>> _contentContributions = const [];
   int _revision = 0;
   final Detail _dumpyData = (
     resource: Resource(
@@ -50,6 +52,34 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
       _revision++;
       _detailFuture = _fetchDetail();
     });
+    _loadContent();
+  }
+
+  Future<void> _loadContent() async {
+    try {
+      final contributions = await SdkProxy.instance.uiContributions(
+        slot: 'resource.detail.content',
+      );
+      SduiDocument? tabs;
+      for (final contribution in contributions) {
+        final rawDocument = contribution['document'];
+        if (rawDocument is! Map) continue;
+        final document = SduiDocument.fromJson(
+          Map<String, dynamic>.from(rawDocument),
+        );
+        if (document.root.type == 'tabs') {
+          tabs = document;
+          break;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _tabsDocument = tabs;
+        _contentContributions = contributions;
+      });
+    } catch (error) {
+      _logger.severe('Failed to load resource detail content', error);
+    }
   }
 
   Future<Resource?> _fetchResource() async {
@@ -86,6 +116,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
   void initState() {
     super.initState();
     _detailFuture = _fetchDetail();
+    _loadContent();
   }
 
   void _playNow() {
@@ -143,31 +174,52 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
       onInvokeCommand: _onInvokeCommand,
     );
     final coverFuture = coverUrl(metadata.coverFileMapId);
+    final tabsDocument = _tabsDocument;
+    final tabLabels = tabsDocument == null
+        ? const <String>[]
+        : SduiRenderer.tabLabels(tabsDocument, sdui.context);
+    final hasTabs =
+        tabsDocument != null &&
+        tabLabels.isNotEmpty &&
+        tabLabels.length == tabsDocument.root.children.length;
 
-    return Skeletonizer(
-      enabled: isLoading,
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 320.0,
-            pinned: true,
-            actions: [
-              IconButton(
-                onPressed: null,
-                icon: Icon(
-                  Icons.share,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+    final scrollView = CustomScrollView(
+      slivers: [
+        SliverAppBar(
+          expandedHeight: 320.0,
+          pinned: true,
+          actions: [
+            IconButton(
+              onPressed: null,
+              icon: Icon(
+                Icons.share,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
-              IconButton(
-                onPressed: null,
-                icon: Icon(
-                  Icons.more_vert,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+            ),
+            IconButton(
+              onPressed: null,
+              icon: Icon(
+                Icons.more_vert,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
-            ],
-            flexibleSpace: LayoutBuilder(
+            ),
+          ],
+          bottom: hasTabs
+              ? TabBar(
+                  tabAlignment: TabAlignment.center,
+                  isScrollable: false,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  dividerColor: Theme.of(
+                    context,
+                  ).colorScheme.outline.withAlpha(0),
+                  tabs: tabLabels
+                      .map((label) => Tab(text: label))
+                      .toList(growable: false),
+                )
+              : null,
+          flexibleSpace: FlexibleSpaceBar(
+            collapseMode: CollapseMode.parallax,
+            background: LayoutBuilder(
               builder: (context, constraints) {
                 final top = constraints.biggest.height;
                 final statusBarHeight = MediaQuery.of(context).padding.top;
@@ -183,23 +235,38 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
                   ),
                   callbacks: callbacks,
                   revision: _revision,
+                  fill: true,
                 );
               },
             ),
           ),
-          SliverFillRemaining(
-            hasScrollBody: true,
-            child: SduiSlot(
-              slot: 'resource.detail.content',
-              context: sdui.context,
-              fallback: MetadataTreeView(metadata: metadata),
-              callbacks: callbacks,
-              revision: _revision,
-              fill: true,
-            ),
-          ),
-        ],
-      ),
+        ),
+        SliverFillRemaining(
+          hasScrollBody: true,
+          child: hasTabs
+              ? SduiTabsBody(
+                  document: tabsDocument,
+                  sduiContext: sdui.context,
+                  callbacks: callbacks,
+                )
+              : SduiSlot(
+                  slot: 'resource.detail.content',
+                  context: sdui.context,
+                  fallback: MetadataTreeView(metadata: metadata),
+                  callbacks: callbacks,
+                  revision: _revision,
+                  fill: true,
+                  contributions: _contentContributions,
+                ),
+        ),
+      ],
+    );
+
+    return Skeletonizer(
+      enabled: isLoading,
+      child: hasTabs
+          ? DefaultTabController(length: tabLabels.length, child: scrollView)
+          : scrollView,
     );
   }
 
@@ -211,69 +278,63 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return FlexibleSpaceBar(
-      collapseMode: CollapseMode.parallax,
-      background: Stack(
-        fit: StackFit.expand,
-        children: [
-          const SizedBox.shrink(),
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colorScheme.shadow.withAlpha(75),
-                    colorScheme.surface,
-                  ],
-                ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const SizedBox.shrink(),
+        BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [colorScheme.shadow.withAlpha(75), colorScheme.surface],
               ),
             ),
           ),
-          Padding(
-            padding: EdgeInsets.only(top: statusBarHeight + 10, left: 20),
-            child: Row(
-              children: [
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: isCollapsed ? 0 : 1,
-                  child: _buildPoster(coverFuture),
-                ),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
-                        style: TextStyle(
-                          fontSize: isCollapsed ? 20 : 26,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
-                        child: Text(resource.name ?? ''),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: statusBarHeight + 10, left: 20),
+          child: Row(
+            children: [
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: isCollapsed ? 0 : 1,
+                child: _buildPoster(coverFuture),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: isCollapsed ? 20 : 26,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
-                      if (!isCollapsed &&
-                          (resource.description ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          resource.description ?? '',
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ],
+                      child: Text(resource.name ?? ''),
+                    ),
+                    if (!isCollapsed &&
+                        (resource.description ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        resource.description ?? '',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

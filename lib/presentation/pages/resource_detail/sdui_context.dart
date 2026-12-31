@@ -34,12 +34,12 @@ class ResourceDetailSdui {
         },
         'metadata': serialized,
         'labels': <String, dynamic>{
+          'unnamed': loc.unnamed,
           'play_now': loc.playNow,
           'close': loc.close,
-          'unnamed': loc.unnamed,
         },
         'layout': <String, dynamic>{
-          'header_padding': <double>[20, statusBarTop + 10, 20, 20],
+          'header_padding': <double>[20, statusBarTop + 10, 0, 0],
           'content_padding': <double>[20, 20, 20, 20],
         },
       },
@@ -72,6 +72,8 @@ Map<String, dynamic> _serializeMetadata(
     'flags': node.flags,
     'extend': node.extend,
     'extend_json': extendJson,
+    'properties': _properties(node.extend),
+    'property_groups': _propertyGroups(node.extend),
     'children': node.subMetadatas
         .map((child) => _serializeMetadata(child, nodes))
         .toList(growable: false),
@@ -86,4 +88,48 @@ dynamic _parseJson(String raw) {
   } catch (_) {
     return raw;
   }
+}
+
+List<Map<String, dynamic>> _properties(Map<String, String> extend) {
+  return extend.entries
+      .map(
+        (entry) => <String, dynamic>{
+          'key': entry.key,
+          'label': entry.key,
+          'value': entry.value,
+        },
+      )
+      .toList(growable: false);
+}
+
+List<Map<String, dynamic>> _propertyGroups(Map<String, String> extend) {
+  final order = <String>[];
+  final groups = <String, List<Map<String, dynamic>>>{};
+  for (final entry in extend.entries) {
+    final prefix = _prefixOf(entry.key);
+    groups
+        .putIfAbsent(prefix, () {
+          order.add(prefix);
+          return [];
+        })
+        .add(<String, dynamic>{
+          'key': entry.key,
+          'label': entry.key,
+          'value': entry.value,
+        });
+  }
+  return order
+      .map(
+        (prefix) => <String, dynamic>{
+          'label': prefix,
+          'items': groups[prefix]!,
+        },
+      )
+      .toList(growable: false);
+}
+
+String _prefixOf(String key) {
+  final index = key.indexOf(':');
+  if (index <= 0) return 'General';
+  return key.substring(0, index);
 }

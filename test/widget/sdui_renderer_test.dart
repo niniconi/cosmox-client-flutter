@@ -53,11 +53,112 @@ void main() {
     expect(find.text('second'), findsOneWidget);
   });
 
+  testWidgets('renders page header inside FlexibleSpaceBar', (tester) async {
+    final document = SduiDocument.fromJson({
+      'schema_version': 1,
+      'root': {
+        'type': 'page_header',
+        'style': {
+          'padding': [20, 30, 20, 20],
+        },
+        'slots': {
+          'title': [
+            {
+              'type': 'text',
+              'props': {'value': 'Header'},
+            },
+          ],
+          'media': [
+            {
+              'type': 'media',
+              'props': {'source': null},
+            },
+          ],
+        },
+      },
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 320,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: SduiRenderer(
+                    document: document,
+                    context: const {},
+                    callbacks: _callbacks(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Header'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsWidgets);
+  });
+
+  testWidgets('renders hoisted tabs body with shared controller', (
+    tester,
+  ) async {
+    final document = SduiDocument.fromJson({
+      'schema_version': 1,
+      'root': {
+        'type': 'tabs',
+        'props': {
+          'labels': ['One', 'Two'],
+        },
+        'children': [
+          {
+            'type': 'text',
+            'props': {'value': 'first'},
+          },
+          {
+            'type': 'text',
+            'props': {'value': 'second'},
+          },
+        ],
+      },
+    });
+    final labels = SduiRenderer.tabLabels(document, const {});
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DefaultTabController(
+          length: labels.length,
+          child: Scaffold(
+            body: Column(
+              children: [
+                TabBar(tabs: labels.map((label) => Tab(text: label)).toList()),
+                Expanded(
+                  child: SduiTabsBody(
+                    document: document,
+                    sduiContext: const {},
+                    callbacks: _callbacks(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('first'), findsOneWidget);
+    await tester.tap(find.text('Two'));
+    await tester.pumpAndSettle();
+    expect(find.text('second'), findsOneWidget);
+  });
   testWidgets('filters and sorts list items by nested paths', (tester) async {
     final document = SduiDocument.fromJson({
       'schema_version': 1,
       'root': {
-        'type': 'list',
+        'type': 'collection',
         'props': {
           'items': [
             {'name': 'b', 'kind': 'x', 'rank': 2},
@@ -72,7 +173,7 @@ void main() {
         'template': {
           'type': 'text',
           'props': {
-            'value': {'bind': '/item/name'},
+            'value': {'\$bind': '/item/name'},
           },
         },
       },
@@ -85,4 +186,189 @@ void main() {
         .toList();
     expect(texts, ['a', 'b']);
   });
+
+  _registerLayoutRegressionTests();
+}
+
+void _registerLayoutRegressionTests() {
+  testWidgets('page header fills a FlexibleSpaceBar through SduiSlot', (
+    tester,
+  ) async {
+    final document = SduiDocument.fromJson({
+      'schema_version': 1,
+      'root': {
+        'type': 'page_header',
+        'slots': {
+          'title': [
+            {
+              'type': 'text',
+              'props': {'value': 'Header'},
+            },
+          ],
+        },
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 320,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: SduiSlot(
+                    slot: 'resource.detail.header',
+                    context: const {},
+                    fallback: const SizedBox.shrink(),
+                    callbacks: _callbacks(),
+                    fill: true,
+                    contributions: [
+                      {'document': documentToJson(document)},
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Header'), findsOneWidget);
+  });
+
+  testWidgets('page header degrades when the host height is unbounded', (
+    tester,
+  ) async {
+    final document = SduiDocument.fromJson({
+      'schema_version': 1,
+      'root': {
+        'type': 'page_header',
+        'slots': {
+          'title': [
+            {
+              'type': 'text',
+              'props': {'value': 'Header'},
+            },
+          ],
+        },
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SduiRenderer(
+                  document: document,
+                  context: const {},
+                  callbacks: _callbacks(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Header'), findsOneWidget);
+  });
+
+  testWidgets('tabs render inside a scrollable host', (tester) async {
+    final document = SduiDocument.fromJson({
+      'schema_version': 1,
+      'root': {
+        'type': 'tabs',
+        'props': {
+          'labels': ['One', 'Two'],
+        },
+        'children': [
+          {
+            'type': 'text',
+            'props': {'value': 'first'},
+          },
+          {
+            'type': 'text',
+            'props': {'value': 'second'},
+          },
+        ],
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SduiRenderer(
+              document: document,
+              context: const {},
+              callbacks: _callbacks(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('first'), findsOneWidget);
+  });
+
+  testWidgets('SduiSlot uses preloaded contributions without fetching', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SduiSlot(
+            slot: 'test.slot',
+            context: const {},
+            fallback: const Text('fallback'),
+            callbacks: _callbacks(),
+            contributions: const [
+              {
+                'document': {
+                  'schema_version': 1,
+                  'root': {
+                    'type': 'text',
+                    'props': {'value': 'contributed'},
+                  },
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('contributed'), findsOneWidget);
+    expect(find.text('fallback'), findsNothing);
+  });
+}
+
+Map<String, dynamic> documentToJson(SduiDocument document) {
+  return {
+    'schema_version': document.schemaVersion,
+    'root': nodeToJson(document.root),
+  };
+}
+
+Map<String, dynamic> nodeToJson(SduiNode node) {
+  return {
+    'type': node.type,
+    'props': {
+      for (final entry in node.props.entries)
+        entry.key: entry.value.pointer != null
+            ? {'\$bind': entry.value.pointer}
+            : entry.value.literal,
+    },
+    'children': node.children.map(nodeToJson).toList(growable: false),
+    'slots': {
+      for (final entry in node.slots.entries)
+        entry.key: entry.value.map(nodeToJson).toList(growable: false),
+    },
+  };
 }
