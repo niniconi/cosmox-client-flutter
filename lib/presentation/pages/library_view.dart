@@ -33,8 +33,8 @@ class _LibraryViewerPageState extends State<LibraryViewPage> {
     _fetch();
   }
 
-  Future<void> _fetch() async {
-    if (!_loading) {
+  Future<void> _fetch({bool showLoading = true}) async {
+    if (showLoading && !_loading) {
       setState(() {
         _loading = true;
         _error = null;
@@ -90,7 +90,7 @@ class _LibraryViewerPageState extends State<LibraryViewPage> {
 
   void _onRefresh() {
     setState(() => _revision++);
-    _fetch();
+    _fetch(showLoading: false);
   }
 
   Map<String, dynamic> _resourceContext(Resource resource) {

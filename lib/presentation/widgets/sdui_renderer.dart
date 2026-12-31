@@ -235,7 +235,14 @@ class _SduiSlotState extends State<SduiSlot> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _future,
       builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        if (!snapshot.hasData) {
+          // Only show the fallback once the request settles; showing it while
+          // loading flashes the native page before the slot content arrives.
+          return snapshot.connectionState == ConnectionState.done
+              ? widget.fallback
+              : const SizedBox.shrink();
+        }
+        if (snapshot.data!.isEmpty) {
           return widget.fallback;
         }
 

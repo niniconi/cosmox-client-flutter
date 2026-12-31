@@ -347,6 +347,38 @@ void _registerLayoutRegressionTests() {
     expect(find.text('contributed'), findsOneWidget);
     expect(find.text('fallback'), findsNothing);
   });
+
+  testWidgets('SduiSlot hides the fallback while contributions load', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SduiSlot(
+            slot: 'test.slot',
+            context: const {},
+            fallback: const Text('fallback'),
+            callbacks: _callbacks(),
+            contributions: const [
+              {
+                'document': {
+                  'schema_version': 1,
+                  'root': {
+                    'type': 'text',
+                    'props': {'value': 'contributed'},
+                  },
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('fallback'), findsNothing);
+    expect(find.text('contributed'), findsNothing);
+    await tester.pump();
+    expect(find.text('contributed'), findsOneWidget);
+  });
 }
 
 Map<String, dynamic> documentToJson(SduiDocument document) {
